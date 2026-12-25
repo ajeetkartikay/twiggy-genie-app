@@ -105,11 +105,12 @@ export async function searchRestaurants(user: User, filters: SearchFilters) {
       const eta_minutes = dish.prep_minutes + travelMinutes(restaurant as any, user);
       return { dish, restaurant, eta_minutes, score: relevance(searchWords, dish, restaurant) };
     })
-    .filter((hit) => hit.score > 0 && hit.eta_minutes <= (filters.max_eta_minutes ?? Infinity));
+    .filter((hit) => hit.eta_minutes <= (filters.max_eta_minutes ?? Infinity));
 
   // Prefer dishes matching every word. Fall back to partial matches and say so.
-  const exact = scored.filter((hit) => hit.score === 1);
-  const matches = exact.length > 0 ? exact : scored;
+  const possible = scored.filter((hit) => hit.score > 0);
+  const exact = possible.filter((hit) => hit.score === 1);
+  const matches = exact.length > 0 ? exact : possible;
   const safe = matches.filter((hit) => safetyProblems(hit.dish, eater).length === 0);
   const unsafe = matches.filter((hit) => safetyProblems(hit.dish, eater).length > 0);
 
@@ -125,6 +126,16 @@ export async function searchRestaurants(user: User, filters: SearchFilters) {
   const groups = new Map<string, Hit[]>();
   for (const hit of safe) groups.set(hit.restaurant.id, [...(groups.get(hit.restaurant.id) ?? []), hit]);
 
+  // Nothing safe matched, so name real dishes a caller can offer instead.
+  const suggestions = safe.length > 0 ? [] : scored
+    .filter((hit) => safetyProblems(hit.dish, eater).length === 0)
+    .sort((a, b) => quality(b) - quality(a))
+    .filter((hit, i, all) => all.findIndex((other) => baseName(other.dish) === baseName(hit.dish)) === i)
+    .slice(0, 3)
+    .map(({ dish, restaurant, eta_minutes }) => ({
+      id: dish.id, name: dish.name, price: dish.price, restaurant: restaurant.name as string, eta_minutes,
+    }));
+
   return {
     restaurants: [...groups.values()].slice(0, filters.limit ?? 5).map((hits) => ({
       ...describeRestaurant(hits[0].restaurant, user),
@@ -134,11 +145,15 @@ export async function searchRestaurants(user: User, filters: SearchFilters) {
     exact_match: exact.length > 0,
     applied_max_price: maxPrice ?? null,
     // Tells the caller why something is missing, for example "Prawn Curry contains shellfish".
-    hidden_for_safety: [...new Map(unsafe.map((hit) => [hit.dish.name.replace(/ \((?!Coastal).*/, ""), hit])).entries()]
+    hidden_for_safety: [...new Map(unsafe.map((hit) => [baseName(hit.dish), hit])).entries()]
       .slice(0, 4)
       .map(([name, hit]) => ({ name, reason: safetyProblems(hit.dish, eater).join(" and ") })),
+    suggestions,
   };
 }
+
+/** "Masala Dosa (Large)" and "Masala Dosa (Combo)" are the same dish in different sizes. */
+export const baseName = (dish: { name: string }) => dish.name.replace(/ \((Regular|Large|Special|Combo)\)$/, "");
 
 /** Rating matters most. Restaurant rating and speed break ties between similar dishes. */
 const quality = (hit: { dish: Dish; restaurant: Row; eta_minutes: number }) =>

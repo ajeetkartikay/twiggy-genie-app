@@ -73,6 +73,9 @@ export const searchOutput = z.object({
   exact_match: z.boolean().describe("False when no dish matched every search word"),
   applied_max_price: z.number().nullable(),
   hidden_for_safety: z.array(z.object({ name: z.string(), reason: z.string() })),
+  suggestions: z.array(z.object({
+    id: z.string(), name: z.string(), price: z.number(), restaurant: z.string(), eta_minutes: z.number(),
+  })).describe("Safe dishes to offer when nothing safe matched"),
 });
 
 export const menuInput = z.object({ restaurant_id: z.string().describe("Restaurant id, for example R001") });

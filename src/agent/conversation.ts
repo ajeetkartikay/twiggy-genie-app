@@ -1,0 +1,40 @@
+/** Genie's memory of one chat. It is stored on the server, so a browser can't forge a pending order. */
+import { query } from "@/db";
+
+export interface Turn { role: "user" | "assistant"; text: string }
+
+export interface ChatState {
+  /** The preview the user is looking at. Only a "yes" to this can place an order. */
+  pending?: { confirmation_id: string; stage: 1 | 2 };
+  /** A dish Genie suggested without adding it, so that "yes" knows what it refers to. */
+  offer?: { dish_id: string; name: string; quantity: number; replace_cart?: boolean };
+  /** True right after Genie asked whether to replace a cart from another restaurant. */
+  replaceAsked?: boolean;
+  /** True right after a clarifying question, so Genie never asks twice in a row. */
+  asked?: boolean;
+  /** "make it two" with an empty cart: keep the two for the next message. */
+  quantity?: number;
+  /** Limits stated in this chat, on top of the profile. They only ever get stricter. */
+  avoid: string[];
+  vegOnly?: boolean;
+  jainOnly?: boolean;
+}
+
+const KEEP_TURNS = 40;
+
+export async function loadConversation(userId: string): Promise<{ history: Turn[]; state: ChatState }> {
+  const [row] = await query("SELECT history, state FROM conversations WHERE user_id = $1", [userId]);
+  return { history: row?.history ?? [], state: { avoid: [], ...row?.state } };
+}
+
+export async function saveConversation(userId: string, history: Turn[], state: ChatState) {
+  await query(
+    `INSERT INTO conversations (user_id, history, state) VALUES ($1, $2::jsonb, $3::jsonb)
+     ON CONFLICT (user_id) DO UPDATE SET history = $2::jsonb, state = $3::jsonb`,
+    [userId, JSON.stringify(history.slice(-KEEP_TURNS)), JSON.stringify(state)],
+  );
+}
+
+export async function resetConversation(userId: string) {
+  await query("DELETE FROM conversations WHERE user_id = $1", [userId]);
+}
