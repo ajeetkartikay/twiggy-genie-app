@@ -126,6 +126,15 @@ export async function runRules(wish: Wish, toolbox: Toolbox, say: Say): Promise<
           `${best.dish.name} ${best.restaurant.name} se hai, par cart ${toolbox.context.cart.restaurant?.name} ka hai. Naya cart banaoon?`,
         );
       }
+      if (toolbox.context.cart.items.length > 0 && best.dish.price * quantity <= (state.maxTotal ?? Infinity)) {
+        // The dish alone fits the limit. Together with what is already in the cart it doesn't.
+        state.offer = { dish_id: best.dish.id, name: best.dish.name, quantity, replace_cart: true };
+        toolbox.replaceBlocked = true;
+        return t(
+          `${best.dish.name} is ₹${best.dish.price * quantity}, but together with your cart it goes over ₹${state.maxTotal}. Shall I start a new cart with just that?`,
+          `${best.dish.name} ₹${best.dish.price * quantity} ka hai, par cart ke saath ₹${state.maxTotal} se zyada ho jaata hai. Sirf isse naya cart banaoon?`,
+        );
+      }
       return say(added.data.error.message);
     }
 

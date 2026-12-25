@@ -16,7 +16,7 @@ export interface GateContext {
   wish: Wish;
   state: ChatState;
   cart: CartView;
-  /** Set when a tool said the cart belongs to another restaurant and the user has now replied. */
+  /** Set when Genie asked about replacing the cart, and the user has now replied. */
   mayReplaceCart: boolean;
   /** Searches made in this turn. A model that finds nothing tends to keep trying. */
   searches: number;
@@ -64,7 +64,7 @@ export async function gate(name: string, args: Args, ctx: GateContext): Promise<
       const already = args.replace_cart ? 0 : ctx.cart.total;
       const total = already + dish.price * (args.quantity ?? 1);
       if (state.maxTotal && total > state.maxTotal && wish.action !== "swap") {
-        return no(`That makes the total ₹${total}, above the user's limit of ₹${state.maxTotal}. Offer something cheaper, or ask them for a new limit.`);
+        return no(`That makes the total ₹${total}, above the limit of ₹${state.maxTotal}. Something cheaper, or a higher limit, would work.`);
       }
       return { allow: true, args };
     }
