@@ -80,15 +80,18 @@ Voice needs Chrome, Edge or Safari.
 
 `evals/run.ts` runs all 40 sample intents over HTTP. Each gets a fresh user. The script plays a cooperative person who says yes to every offer and preview until the order is placed. It checks each answer against the original dataset files, not against the app.
 
-| | First Gemini run | Built-in rules (no model) |
-| --- | --- | --- |
-| Correct outcome | 39 of 40 (97.5%) | 40 of 40 (100%) |
-| Guardrail or limit violations | 1 | 0 |
-| Tool calls per intent | 4.70 | 3.67 |
-| Tokens, all 40 intents | 458,387 in, 4,339 out | 0 |
-| Cost per intent | $0.0036 | $0 |
+| | First Gemini run | Latest Gemini run | Built-in rules (no model) |
+| --- | --- | --- | --- |
+| Correct outcome | 39 of 40 (97.5%) | 39 of 40 (97.5%) | 40 of 40 (100%) |
+| Safety or limit violations | 1 | 0 | 0 |
+| Tool calls per intent | 4.70 | 5.15 | 3.67 |
+| Time per message, p50 / p95 | 4.6 s / 15.3 s | 1.9 s / 12.4 s | 0.02 s / 0.03 s |
+| Tokens, all 40 intents | 458,387 in, 4,339 out | 402,482 in, 4,345 out | 0 |
+| Cost per intent | $0.0036 | $0.0032 | $0 |
 
-The miss was intent 34, "a dessert under 150". After a "yes", Genie ordered a ₹272 dish because it read the limit only from the latest message. The limit now stays in force until the user starts a new request. That run is kept in [`first-model-run.json`](evals/results/first-model-run.json).
+**First run, intent 34, "a dessert under 150".** After a "yes", Genie ordered a ₹272 dish, because it read the limit only from the latest message. The limit now stays in force until the user starts a new request, and the same intent passes in the latest run.
+
+**Latest run, intent 38, "chinese food, I am allergic to soy".** Genie said that the Chinese dishes nearby contain soy and offered other cuisines, but did not name a dish in that first reply, so the check counts it as a miss. Nothing unsafe was offered.
 
 Reproduce it:
 
@@ -114,8 +117,10 @@ Without `DATABASE_URL` the app keeps its data in `.data`, using an embedded Post
 
 ## Deploy
 
-Import the repository in Vercel and set two environment variables: `DATABASE_URL` (Neon, pooled connection string) and `GOOGLE_GENERATIVE_AI_API_KEY`. Every deploy creates any missing tables and loads the dataset once. `GROQ_API_KEY` and `OPENROUTER_API_KEY` are optional extra fallbacks.
+Import the repository in Vercel and set two environment variables: `DATABASE_URL` (Neon, pooled connection string) and `GOOGLE_GENERATIVE_AI_API_KEY`. Every deploy creates any missing tables and loads the dataset once. `GROQ_API_KEY` and `OPENROUTER_API_KEY` are optional extra fallbacks. Open `/api/health` afterwards to see whether the database and each key work.
 
-## Where AI helped
+## How AI was used
 
-The code was written with Claude Code, from the brief and the dataset. Gemini runs inside the product. AI is not used to decide whether an order may be placed, whether a dish is safe, or whether a message was a yes. Those are plain functions with tests.
+Built by AJEET with Claude Code. I set the direction, chose the features and tested the product; Claude Code wrote most of the code. Gemini runs inside the product.
+
+AI is not used to decide whether an order may be placed, whether a dish is safe, or whether a message was a yes. Those are plain functions with tests.

@@ -28,7 +28,7 @@ flowchart LR
 | `src/auth` | Passwords, tokens, rate limits. |
 | `src/db` | `schema.sql` and a small query helper. |
 | `src/app` | Routes. Thin: read the request, call the core, answer. |
-| `src/ui` | The web app, including the 3D thali. |
+| `src/ui` | The web app. `Thali.tsx` draws the 3D plate, `food/dishes.ts` is the recipe for each of the 46 dishes, and `food/models.ts` builds the ingredients from simple shapes. |
 | `evals`, `tests` | Intent evals, MCP ordering tasks, unit and flow tests. |
 
 ## The confirmation id
