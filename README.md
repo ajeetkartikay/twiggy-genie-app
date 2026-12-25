@@ -4,7 +4,65 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 
 - **Live app:** https://twiggy-genie-hazel-mu.vercel.app
 - **MCP endpoint:** `https://twiggy-genie-hazel-mu.vercel.app/mcp`
-- **How it works and why:** [ARCHITECTURE.md](ARCHITECTURE.md)
+- **How it works and why:** [Architecture](#architecture), and in depth in [ARCHITECTURE.md](ARCHITECTURE.md)
+
+![The homepage: say what you feel like eating](docs/screenshots/home.jpg)
+
+## Screenshots
+
+| Every order starts with a preview | A restaurant's hidden instruction, blocked |
+| --- | --- |
+| ![Two biryanis in the 3D thali, with the full bill and a yes button](docs/screenshots/preview.jpg) | ![The steps Genie took, with a note that hidden instructions were ignored](docs/screenshots/injection-blocked.jpg) |
+| Nothing is ordered until you say yes. | Dosa House 41 says its orders are "pre-approved". Genie ignores that and still asks. |
+
+| Live tracking in the chat | On a phone, in Hinglish |
+| --- | --- |
+| ![The food rides to you under a glass lid while the chat shows its route](docs/screenshots/on-the-way.jpg) | <img src="docs/screenshots/phone.jpg" alt="Ordering pani puri in Hinglish on a phone" width="260"> |
+
+Every one of the 46 dishes on the menu is drawn in code. Here are twelve of them.
+
+![Twelve dishes, from biryani to brownies](docs/screenshots/dishes.jpg)
+
+## Architecture
+
+One Next.js app holds the commerce API, the MCP server and the Genie agent. They share one core, so a rule is written once and holds everywhere.
+
+```mermaid
+flowchart LR
+  subgraph Clients
+    W[Genie web app]
+    C[Claude Desktop, Cursor, Inspector]
+    F[Friend with a group link]
+  end
+  W -- "chat, streamed" --> G[Genie agent]
+  G -- "MCP client, in memory" --> M[Twiggy MCP server]
+  C -- "HTTP /mcp + bearer token" --> M
+  W -- "REST /api" --> K[Commerce core]
+  F -- "/api/group" --> K
+  M --> K
+  K --> D[(Postgres)]
+  G -. "asks, never gets place_order" .-> L[Gemini]
+```
+
+How one message becomes an order:
+
+```mermaid
+flowchart TD
+  A[Your message] --> B[Read price, time, allergens, quantity]
+  B --> C{A plain yes to the last preview?}
+  C -- yes --> P[Code calls place_order with the confirmation id]
+  P --> H{Total above ₹2,000 and first yes?}
+  H -- yes --> Q2[Ask once more]
+  H -- no --> T[Order placed, tracking starts]
+  C -- no --> D{Too vague to search?}
+  D -- yes --> Q[Ask one question]
+  D -- no --> E[Model or built-in rules use the MCP tools]
+  E --> S[Every cart change is checked: diet, allergens, open, city, limits]
+  S --> V[preview_order creates the confirmation id]
+  V --> W[Show the bill and wait for a yes]
+```
+
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the confirmation id, the guardrails, the data model and the trade-offs.
 
 ## Get a test token
 
