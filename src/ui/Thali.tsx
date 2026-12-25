@@ -267,11 +267,12 @@ function Bowl({ dish, index, count, still }: { dish: ThaliDish; index: number; c
 /** Road markings that slide past under the plate while the order is on its way. */
 function Road({ moving }: { moving: boolean }) {
   const group = useRef<THREE.Group>(null);
+  const edges = useRef<THREE.Group>(null);
   const paint = useRef<THREE.MeshBasicMaterial>(null);
   useFrame((_, delta) => {
     const time = Math.min(delta, 0.25);
     paint.current!.opacity += ((moving ? 0.8 : 0) - paint.current!.opacity) * (1 - Math.exp(-3 * time));
-    group.current!.visible = paint.current!.opacity > 0.01;
+    group.current!.visible = edges.current!.visible = paint.current!.opacity > 0.01;
     group.current!.position.x = (group.current!.position.x - time * 9) % 5;
   });
   const stripe = useMemo(() => new THREE.PlaneGeometry(2.6, 0.34), []);
@@ -286,6 +287,11 @@ function Road({ moving }: { moving: boolean }) {
   return (
     <group rotation={[-Math.PI / 2, 0, 0]} position={[0, FLOOR - 0.01, 0]}>
       <group ref={group}><instancedMesh ref={mesh} args={[stripe, undefined, marks.length]}>{material}</instancedMesh></group>
+      <group ref={edges}>
+        {[-4.2, 4.2].map((y) => (
+          <mesh key={y} position={[0, y, 0]}><planeGeometry args={[60, 0.12]} /><meshBasicMaterial color="#fff3d6" transparent opacity={0.45} /></mesh>
+        ))}
+      </group>
     </group>
   );
 }
@@ -309,6 +315,8 @@ function Scene({ dishes, mode, still }: { dishes: ThaliDish[]; mode: ThaliMode; 
     // On the road the covered plate shakes a little, like a delivery box on a scooter.
     const shake = mode === "away" && !still ? 1 : 0;
     g.position.y = shake * (Math.abs(Math.sin(clock.elapsedTime * 7)) * 0.07 + Math.sin(clock.elapsedTime * 2.3) * 0.04);
+    // Step back while it travels, so the road shows around the plate.
+    g.scale.setScalar(g.scale.x + ((mode === "away" ? 0.62 : 1) - g.scale.x) * ease * (still ? 20 : 0.6));
     g.rotation.x += ((still ? 0 : -pointer.y * 0.1) - g.rotation.x) * ease;
     g.rotation.z += ((still ? 0 : -pointer.x * 0.08) - g.rotation.z) * ease;
     if (!still) spin.current!.rotation.y = clock.elapsedTime * 0.07;
