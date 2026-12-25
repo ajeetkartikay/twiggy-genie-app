@@ -118,7 +118,7 @@ export function understand(raw: string): Wish {
   const singular = (word: string) => (DISH_WORDS.has(word) ? word : word.replace(/s$/, ""));
   const dishWords = [...new Set(tokens.map(singular).filter((word) => DISH_WORDS.has(word)))];
   if (dishWords.length > 0 && /\bveg\b(?! only)/.test(text) && !/non[- ]?veg/.test(text)) dishWords.unshift("veg");
-  const known = /^(spic\w*|teekh\w*|tikha|mild\w*|light|vegan|vegetarian|veg|non|nonveg|jain|lunch|dinner|breakfast|snack|usual|swap|replace|remove|cancel|track|surprise|whatever|they|add|less|too|clear|empty|cart|change|instead|andar|mein|tak)$/;
+  const known = /^(spic\w*|teekh\w*|tikha|mild\w*|light|vegan|vegetarian|veg|non|nonveg|jain|lunch|dinner|breakfast|snack|usual|checkout|preview|swap|replace|remove|cancel|track|surprise|whatever|they|add|less|too|clear|empty|cart|change|instead|andar|mein|tak)$/;
   const unknownFood = tokens.filter(
     (word) => /^[a-z]{3,}$/.test(word) && !EMPTY_WORDS.has(word) && !(word in NUMBERS) && !known.test(word) &&
       !DISH_WORDS.has(singular(word)) && !CUISINES.some(([pattern]) => pattern.test(word)),
@@ -178,6 +178,7 @@ function readAction(text: string, quantity: number | undefined, dishWords: strin
   if (/\b(usual|same as last|last order|phir se wahi|hamesha wala)\b/.test(text)) return "usual";
   if (/\b(swap|replace|instead of|switch|badal)\b|\bchange the\b/.test(text)) return "swap";
   if (/\b(remove|delete|take out|drop the|hata)\b/.test(text)) return "remove";
+  if (/\b(check ?out|preview)\b/.test(text)) return "view_cart";
   if (/\b(what's in|whats in|show|view|see)\b.*\bcart\b/.test(text)) return "view_cart";
   if (quantity !== undefined && /\b(make (it|that|them|the [a-z ]+?)|isko|change (it )?to|double it|kar do)\b/.test(text)) return "quantity";
   return dishWords.length > 0 ? "find" : null;
