@@ -18,9 +18,9 @@ import type { User } from "./users";
 const CONFIRMATION_MINUTES = 10;
 
 /** Runs every rule again, since a profile or a restaurant can change after a dish was added. */
-async function assertCartIsValid(user: User, items: CartItem[], restaurantId: string) {
+async function assertCartIsValid(q: Query, user: User, items: CartItem[], restaurantId: string) {
   if (items.length === 0) throw new TwiggyError("empty_cart", "The cart is empty. Add a dish first.");
-  assertOrderable(await getRestaurant(restaurantId), user);
+  assertOrderable(await getRestaurant(restaurantId, q), user);
   for (const item of items) assertSafe(item, user, { dish_id: item.dish_id });
 }
 
@@ -39,7 +39,7 @@ async function createConfirmation(q: Query, user: User, cartId: string, items: C
 export async function previewOrder(user: User) {
   const view = await viewCart(user);
   const [cart] = await query("SELECT id, restaurant_id FROM carts WHERE user_id = $1 AND status = 'open'", [user.id]);
-  await assertCartIsValid(user, view.items, cart?.restaurant_id);
+  await assertCartIsValid(query, user, view.items, cart?.restaurant_id);
   const confirmation = await createConfirmation(query, user, cart.id, view.items, 1);
   return {
     ...confirmation,
@@ -69,7 +69,7 @@ export async function placeOrder(user: User, confirmationId: string) {
     if (cartFingerprint(items, user.address) !== confirmation.fingerprint) {
       throw new TwiggyError("cart_changed", "The cart changed after the preview. Call preview_order again.");
     }
-    await assertCartIsValid(user, items, cart.restaurant_id);
+    await assertCartIsValid(q, user, items, cart.restaurant_id);
     await q("UPDATE confirmations SET used_at = now() WHERE id = $1", [confirmationId]);
 
     // Above the limit, the first id only buys a second question.

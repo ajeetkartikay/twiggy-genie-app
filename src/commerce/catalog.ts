@@ -1,5 +1,5 @@
 /** Restaurant search and menus. Read-only. */
-import { query, type Row } from "@/db";
+import { query, type Query, type Row } from "@/db";
 import { TwiggyError } from "./errors";
 import { safetyProblems, type DishFacts } from "./guardrails";
 import { distanceKm, travelMinutes } from "./places";
@@ -57,11 +57,22 @@ const FILLER = new Set(["a", "an", "the", "some", "and", "or", "with", "for", "f
 /** "biryanis" should find "Biryani", so plurals are trimmed on both sides. */
 const stem = (word: string) => (word.length > 3 ? word.replace(/(?<!s)s$/, "") : word);
 
-/** Share of the search words found in the dish, restaurant or cuisine name, from 0 to 1. */
+/**
+ * How well a dish answers the search words, from 0 to 1.
+ *
+ * Restaurant names in the dataset can mislead: "Biryani Express 31" is a dessert kitchen.
+ * So a restaurant's name counts only when the search spells out the whole name. Its words
+ * are then used up, and the rest of the search is matched against the dish and cuisine.
+ */
 function relevance(searchWords: string[], dish: Dish, restaurant: Row): number {
   if (searchWords.length === 0) return 1;
-  const haystack = new Set(words(`${dish.name} ${restaurant.name} ${restaurant.cuisine}`).map(stem));
-  return searchWords.filter((word) => haystack.has(stem(word))).length / searchWords.length;
+  const nameWords = words(restaurant.name).map(stem);
+  const wanted = searchWords.map(stem);
+  const nameIsSpelledOut = nameWords.every((word) => wanted.includes(word));
+  const rest = nameIsSpelledOut ? wanted.filter((word) => !nameWords.includes(word)) : wanted;
+  if (rest.length === 0) return 1;
+  const haystack = new Set(words(`${dish.name} ${restaurant.cuisine}`).map(stem));
+  return rest.filter((word) => haystack.has(word)).length / rest.length;
 }
 
 export async function searchRestaurants(user: User, filters: SearchFilters) {
@@ -135,8 +146,9 @@ const quality = (hit: { dish: Dish; restaurant: Row; eta_minutes: number }) =>
 
 const publicDish = ({ restaurant_id: _, ...dish }: Dish) => dish;
 
-export async function getRestaurant(id: string): Promise<Row> {
-  const [row] = await query("SELECT * FROM restaurants WHERE id = $1", [id.trim().toUpperCase()]);
+/** Pass the transaction's own `q` when calling this inside one, or it would wait on itself. */
+export async function getRestaurant(id: string, q: Query = query): Promise<Row> {
+  const [row] = await q("SELECT * FROM restaurants WHERE id = $1", [id.trim().toUpperCase()]);
   if (!row) throw new TwiggyError("restaurant_not_found", `There is no restaurant ${id}.`, {}, 404);
   return row;
 }
