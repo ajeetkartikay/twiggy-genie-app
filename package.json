@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "tsx evals/run.ts",
-    "hidden-tests": "tsx evals/mcp-tasks.ts"
+    "mcp-tasks": "tsx evals/mcp-tasks.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.149",
