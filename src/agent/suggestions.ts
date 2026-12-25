@@ -59,7 +59,7 @@ async function getWeather(user: User): Promise<Weather | null> {
 export async function suggest(user: User) {
   const [weather, { usual }] = await Promise.all([getWeather(user), usualOrder(user)]);
   const part = dayPart();
-  const ideas = [...(weather && FOR_SKY[weather.sky] ? [FOR_SKY[weather.sky]!] : []), ...IDEAS[part], { label: "Top rated nearby", filters: {} }];
+  const ideas: { label: string; filters: SearchFilters }[] = [...(weather && FOR_SKY[weather.sky] ? [FOR_SKY[weather.sky]!] : []), ...IDEAS[part], { label: "Fastest nearby", filters: { sort_by: "eta" } }, { label: "Under ₹200", filters: { max_price: 200 } }, { label: "Top rated nearby", filters: {} }];
 
   const suggestions: { label: string; dish: string; price: number; message: string }[] = [];
   const favourite = usual.find((u) => u.available_now);

@@ -105,7 +105,7 @@ describe("a conversation", () => {
 
 describe("the gate", () => {
   const context = async (user: User, text: string) =>
-    ({ user, wish: understand(text), state: { avoid: understand(text).avoid, maxTotal: understand(text).maxTotal }, cart: await viewCart(user), mayReplaceCart: false });
+    ({ user, wish: understand(text), state: { avoid: understand(text).avoid, maxTotal: understand(text).maxTotal }, cart: await viewCart(user), mayReplaceCart: false, searches: 0 });
 
   it("never lets a brain place an order, or cancel without being asked", async () => {
     const ctx = await context(await newUser(), "something spicy");

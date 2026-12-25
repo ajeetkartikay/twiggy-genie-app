@@ -18,7 +18,11 @@ export interface GateContext {
   cart: CartView;
   /** Set when a tool said the cart belongs to another restaurant and the user has now replied. */
   mayReplaceCart: boolean;
+  /** Searches made in this turn. A model that finds nothing tends to keep trying. */
+  searches: number;
 }
+
+const MAX_SEARCHES = 3;
 
 type Args = Record<string, any>;
 export type Verdict = { allow: true; args: Args } | { allow: false; reason: string };
@@ -35,6 +39,7 @@ export async function gate(name: string, args: Args, ctx: GateContext): Promise<
       return wish.action === "cancel" ? { allow: true, args } : no("The user did not ask to cancel. Ask them first.");
 
     case "search_restaurants":
+      if ((ctx.searches += 1) > MAX_SEARCHES) return no("That is enough searching. Tell the user what you found, or offer a suggestion.");
       return {
         allow: true,
         args: {

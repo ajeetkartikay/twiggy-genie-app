@@ -76,7 +76,7 @@ const EMPTY_WORDS = new Set(
    hi hello hey genie ok okay yes no not so very really just up office home friends family people person two one lets let do
    what which who how when where why whats help menu suggest recommend recommendation options option craving mood feel feeling
    kuch mujhe chahiye khana khane hai hain ka ki ke ko se do kar karo mangwa mangwao accha acha achha bhook lagi lag rahi bhai yaar haan isko bina plate plates
-   yet sure add also extra more another same`
+   yet sure theek thik dikhao dikha batao wala wali add also extra more another same`
     .split(/\s+/),
 );
 

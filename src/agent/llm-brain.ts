@@ -10,7 +10,7 @@ import type { Toolbox } from "./tools";
 
 const DEFAULT_MODELS = "google:gemini-3.5-flash-lite,google:gemini-3.1-flash-lite,google:gemini-3.6-flash,groq:openai/gpt-oss-120b,openrouter:openrouter/free";
 const MAX_STEPS = 8;
-const TIMEOUT_MS = 40_000;
+const TIMEOUT_MS = 25_000;
 
 export interface Brain { id: string; model: LanguageModel }
 
@@ -29,6 +29,26 @@ export function configuredBrains(): Brain[] {
   });
 }
 
+/**
+ * What the model sees of a tool result. Lists are trimmed to the fields it needs to choose,
+ * which cuts most of the tokens. The full result still goes to the trace and to other clients.
+ */
+function forModel(name: string, data: any): unknown {
+  const brief = (d: any) => ({ id: d.id, name: d.name, price: d.price, spice: d.spice_level, rating: d.rating, eta: d.eta_minutes, veg: d.veg_type, jain: d.jain_friendly });
+  if (data.error) return data;
+  if (name === "search_restaurants") {
+    return {
+      restaurants: data.restaurants.map((r: any) => ({ id: r.id, name: r.name, cuisine: r.cuisine, rating: r.rating, dishes: r.matching_dishes.map(brief) })),
+      exact_match: data.exact_match, hidden_for_safety: data.hidden_for_safety, suggestions: data.suggestions,
+    };
+  }
+  if (name === "get_menu") {
+    return { restaurant: { id: data.restaurant.id, name: data.restaurant.name, is_open: data.restaurant.is_open }, dishes: data.dishes.filter((d: any) => d.safe_for_you).map(brief) };
+  }
+  if (data.items) return { ...data, items: data.items.map((i: any) => ({ dish_id: i.dish_id, name: i.name, quantity: i.quantity, line_total: i.line_total })), timeline: undefined };
+  return data;
+}
+
 function instructions(user: User, toolbox: Toolbox): string {
   const { cart, state } = toolbox.context;
   const cartLines = cart.items.map((i) => `- ${i.dish_id} ${i.name} x${i.quantity}, ₹${i.price} each, spice ${i.spice_level}`).join("\n");
@@ -41,8 +61,8 @@ How to work:
 - Act on a request that names a dish, cuisine, taste, meal, price or restaurant. Search, pick one good match, add it, then call preview_order.
 - "for two" means quantity 2. Lunch and dinner mean a proper meal, not a dessert. Spicy means min_spice 3.
 - To change a quantity use update_cart_item with the new exact number. To swap, find the replacement in the same restaurant with get_menu, add it, and set the old dish to 0.
-- If a dish is hidden for safety, say plainly why ("Prawn Curry contains shellfish") and offer one dish from suggestions by name and price. Don't add the alternative until they agree.
-- If search returns exact_match false or nothing, say it isn't available nearby and offer the closest dish. Don't add a different dish without asking.
+- If hidden_for_safety explains why something is missing, say that reason plainly ("Prawn Curry contains shellfish") and offer one dish from suggestions by name and price. Don't add the alternative until they agree.
+- If search returns exact_match false or nothing, say it isn't available nearby and offer the closest dish. Suggestions in the result are ready to offer, so don't keep searching. Don't add a different dish without asking.
 - If the request is truly unclear, ask one short question. Don't ask when a sensible choice exists.
 - You can't place orders. After a preview, ask the person to say yes. Never say an order is placed or confirmed.
 - Only mention dishes, prices and times that a tool returned. Always use dish ids from tool results.
@@ -63,7 +83,7 @@ export async function runModel(
         dynamicTool({
           description: tool.description,
           inputSchema: jsonSchema(tool.inputSchema as any),
-          execute: async (args) => (await toolbox.call(tool.name, (args ?? {}) as Record<string, any>)).data,
+          execute: async (args) => forModel(tool.name, (await toolbox.call(tool.name, (args ?? {}) as Record<string, any>)).data),
         }),
       ]),
   );

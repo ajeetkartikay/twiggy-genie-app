@@ -29,7 +29,7 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
   let reply = "";
   const say = (delta: string) => { reply += delta; emit({ type: "text", delta }); };
   const toolbox = await Toolbox.open(user, emit, {
-    user, wish, state, cart: await viewCart(user), mayReplaceCart: Boolean(state.replaceAsked),
+    user, wish, state, cart: await viewCart(user), mayReplaceCart: Boolean(state.replaceAsked), searches: 0,
   });
 
   let brain = "code";

@@ -137,7 +137,7 @@ export async function runRules(wish: Wish, toolbox: Toolbox, say: Say): Promise<
 
     // Look for the nearest safe thing: a partial match first, then anything within the stated limits.
     const alternative = best ?? (wish.cuisine ? await withoutCuisine(quantity) : (await search("", quantity)).best);
-    if (!alternative) return t(`${why} Nothing else fits those limits either. Shall I relax the price or the time?`, `${why} In limits mein kuch aur bhi nahi mila. Price ya time badhaoon?`);
+    if (!alternative) return t(`${why} Nothing else fits those limits either. Give me a higher price or a longer time, and I'll look again.`, `${why} In limits mein kuch aur bhi nahi mila. Thoda zyada price ya time bataiye, main phir dekhta hoon.`);
     const { dish, restaurant } = alternative;
     state.offer = { dish_id: dish.id, name: dish.name, quantity };
     t(
