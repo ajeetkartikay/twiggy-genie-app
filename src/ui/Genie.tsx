@@ -20,11 +20,16 @@ const Thali = dynamic(() => import("./Thali"), { ssr: false }); // three.js load
 
 interface Suggestions { day_part: string; weather: { temperature: number; sky: string } | null; suggestions: { label: string; dish: string; price: number; message: string }[] }
 
+/** The homepage moves through these. Each line is something Genie really understands. */
 const EXAMPLES = [
-  { say: "Something spicy under ₹300, no peanuts", dishes: ["Kadai Paneer", "Jeera Rice"] },
-  { say: "Kuch halka, 30 minute mein", dishes: ["Idli Sambar"] },
-  { say: "Biryani for the whole team", dishes: ["Hyderabadi Chicken Biryani", "Veg Dum Biryani", "Egg Biryani"] },
-  { say: "A thali of whatever is good", dishes: ["Dal Makhani", "Paneer Butter Masala", "Jeera Rice", "Gulab Jamun"] },
+  { say: "Chicken biryani for two", dish: "Hyderabadi Chicken Biryani" },
+  { say: "Masala dosa, as fast as you can", dish: "Masala Dosa" },
+  { say: "Something spicy under ₹300, no peanuts", dish: "Chicken Kathi Roll" },
+  { say: "Pani puri khana hai", dish: "Pani Puri" },
+  { say: "Hakka noodles under ₹400", dish: "Veg Hakka Noodles" },
+  { say: "Kuch halka, idli sambar", dish: "Idli Sambar" },
+  { say: "I want prawn curry", dish: "Prawn Curry" },
+  { say: "Vada pav, 30 minute mein", dish: "Vada Pav" },
 ];
 const EMPTY_CART: CartView = { restaurant: null, items: [], item_count: 0, total: 0, eta_minutes: null, warnings: [], share_code: null };
 const isMoving = (order: TrackedOrder | null) => Boolean(order && order.status !== "DELIVERED" && order.status !== "CANCELLED");
@@ -153,10 +158,10 @@ export function Genie() {
 
   const landing = ready && entries.length === 0;
   useEffect(() => {
-    if (user || !landing) return;
-    const timer = setInterval(() => setExample((n) => (n + 1) % EXAMPLES.length), 4200);
+    if (!landing) return;
+    const timer = setInterval(() => setExample((n) => n + 1), 5200);
     return () => clearInterval(timer);
-  }, [user, landing]);
+  }, [landing]);
 
   const lastEntry = entries[entries.length - 1];
   useEffect(() => { if (entries.length > 0) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [entries.length, lastEntry]);
@@ -164,10 +169,14 @@ export function Genie() {
   const dishes: ThaliDish[] = useMemo(() => {
     if (cart.items.length > 0) return cart.items.map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity }));
     if (order && order.status !== "CANCELLED") return order.items.map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity }));
-    if (!user) return EXAMPLES[example].dishes.map((name) => ({ key: `${example}${name}`, name, quantity: 1 }));
-    return (ideas?.suggestions ?? []).map((s) => ({ key: s.dish, name: s.dish, quantity: 1 }));
-  }, [cart.items, order, user, example, ideas]);
-  const mode: ThaliMode = cart.items.length > 0 || !moving ? "open" : order!.status === "OUT_FOR_DELIVERY" ? "away" : "covered";
+    if (!landing) return [];
+    // One dish at a time: today's ideas for someone we know, or the examples for a visitor.
+    const names = user ? (ideas?.suggestions ?? []).map((s) => s.dish) : EXAMPLES.map((e) => e.dish);
+    return names.length ? [{ key: `show-${example}`, name: names[example % names.length], quantity: 1 }] : [];
+  }, [cart.items, order, user, example, ideas, landing]);
+  const showcase = landing && cart.items.length === 0 && !order;
+  const line = EXAMPLES[example % EXAMPLES.length].say;
+  const mode: ThaliMode = cart.items.length > 0 || !moving ? "open" : order!.status === "OUT_FOR_DELIVERY" ? "away" : "cooking";
 
   const previewing = !busy && lastEntry?.role === "genie" && lastEntry.preview?.total === cart.total && !lastEntry.order;
 
@@ -192,7 +201,7 @@ export function Genie() {
         </nav>
       </header>
 
-      <div className="plate"><Thali dishes={dishes} mode={mode} /></div>
+      <div className="plate"><Thali dishes={dishes} mode={mode} showcase={showcase} /></div>
 
       <section className="talk">
         {landing && (
@@ -211,7 +220,7 @@ export function Genie() {
               <>
                 <h1>Say what you feel like eating.</h1>
                 <p className="hello-note">Genie finds it, checks it against your diet and allergies, and orders only after you say yes.</p>
-                <button key={example} className="example" onClick={() => send(EXAMPLES[example].say)}>“{EXAMPLES[example].say}”</button>
+                <button key={example} className="example" onClick={() => send(line)}>“{line}”</button>
               </>
             )}
           </div>
@@ -238,7 +247,7 @@ export function Genie() {
 
       {(sheet === "guest" || sheet === "login" || sheet === "profile") && (
         <ProfileSheet
-          user={sheet === "profile" ? user : null} start={sheet === "login" ? "login" : "guest"} onLogout={logout}
+          user={sheet === "profile" ? user : null} start={sheet === "login" ? "login" : "guest"} asking={waiting.current} onLogout={logout}
           onClose={() => setSheet(null)}
           onDone={(saved) => { setSheet(null); if (sheet === "profile") setUser(saved); else void openAccount(saved); }}
         />

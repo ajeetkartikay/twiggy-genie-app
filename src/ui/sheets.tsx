@@ -22,15 +22,19 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
 const DIET_WORDS = { veg: "Veg", jain: "Jain", eggetarian: "Veg and egg", nonveg: "Everything" } as const;
 const words = (allergen: string) => allergen.replace("_", " ").replace(/^./, (c) => c.toUpperCase());
 
+/** Someone who just asked for chicken is not vegetarian. The choice stays on screen to change. */
+const dietFor = (message: string) =>
+  /chicken|mutton|prawn|fish|crab|rogan/i.test(message) ? "nonveg" : /\begg|\banda\b/i.test(message) ? "eggetarian" : "veg";
+
 /** Used by guests, new accounts and people editing their profile, so the questions are always the same. */
-export function ProfileSheet({ user, start, onDone, onClose, onLogout }: {
-  user: User | null; start: "guest" | "signup" | "login"; onDone: (user: User) => void; onClose: () => void; onLogout?: () => void;
+export function ProfileSheet({ user, start, asking, onDone, onClose, onLogout }: {
+  user: User | null; start: "guest" | "signup" | "login"; /** The message waiting to be sent. */ asking: string; onDone: (user: User) => void; onClose: () => void; onLogout?: () => void;
 }) {
   const [mode, setMode] = useState(start);
-  const [city, setCity] = useState(user?.city ?? "Bengaluru");
+  const [city, setCity] = useState(user?.city ?? "Mumbai");
   const [area, setArea] = useState(user?.address.split(", ").at(-2) ?? Object.keys(NEIGHBOURHOODS[city])[0]);
   const [address, setAddress] = useState(user && user.address.split(", ").length > 2 ? user.address.split(", ").slice(0, -2).join(", ") : "");
-  const [diet, setDiet] = useState<string>(user?.diet ?? "veg");
+  const [diet, setDiet] = useState<string>(user?.diet ?? dietFor(asking));
   const [allergens, setAllergens] = useState<string[]>(user?.allergens ?? []);
   const [budget, setBudget] = useState(String(user ? user.budget ?? "" : 500));
   const [account, setAccount] = useState({ name: "", email: "", password: "" });
