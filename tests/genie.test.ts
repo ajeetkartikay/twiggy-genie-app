@@ -121,3 +121,12 @@ describe("the gate", () => {
     expect(await gate("search_restaurants", { max_price: 900 }, ctx)).toMatchObject({ args: { max_price: 200, exclude_allergens: ["dairy"] } });
   });
 });
+
+describe("offering something close", () => {
+  it("offers a veg biryani to a vegetarian who asks for chicken biryani", async () => {
+    const { send, user } = await chatAs({ diet: "veg", city: "Mumbai" });
+    expect((await send("chicken biryani for two")).text).toMatch(/does not fit a veg diet.*(Veg Dum|Paneer) Biryani/);
+    await send("yes");
+    expect((await viewCart(user)).items[0]).toMatchObject({ quantity: 2, name: expect.stringMatching(/Biryani/) });
+  });
+});
