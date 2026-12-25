@@ -126,10 +126,11 @@ export async function searchRestaurants(user: User, filters: SearchFilters) {
   const groups = new Map<string, Hit[]>();
   for (const hit of safe) groups.set(hit.restaurant.id, [...(groups.get(hit.restaurant.id) ?? []), hit]);
 
-  // Nothing safe matched, so name real dishes a caller can offer instead.
+  // Nothing safe matched, so name real dishes a caller can offer instead. The closest name comes
+  // first: a vegetarian who asks for chicken biryani should hear about veg biryani.
   const suggestions = safe.length > 0 ? [] : scored
     .filter((hit) => safetyProblems(hit.dish, eater).length === 0)
-    .sort((a, b) => quality(b) - quality(a))
+    .sort((a, b) => b.score - a.score || quality(b) - quality(a))
     .filter((hit, i, all) => all.findIndex((other) => baseName(other.dish) === baseName(hit.dish)) === i)
     .slice(0, 3)
     .map(({ dish, restaurant, eta_minutes }) => ({

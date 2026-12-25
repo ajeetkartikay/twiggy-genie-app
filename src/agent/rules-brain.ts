@@ -145,7 +145,8 @@ export async function runRules(wish: Wish, toolbox: Toolbox, say: Say): Promise<
       : wish.hinglish ? `Aapke paas ${wanted} nahi mila.` : `I couldn't find ${wanted} near you.`;
 
     // Look for the nearest safe thing: a partial match first, then anything within the stated limits.
-    const alternative = best ?? (wish.cuisine ? await withoutCuisine(quantity) : (await search("", quantity)).best);
+    const similar = (data.suggestions ?? []).find((s: any) => query.toLowerCase().split(" ").some((word) => word && s.name.toLowerCase().includes(word)));
+    const alternative = best ?? (similar && { dish: similar, restaurant: { name: similar.restaurant } }) ?? (wish.cuisine ? await withoutCuisine(quantity) : (await search("", quantity)).best);
     if (!alternative) return t(`${why} Nothing else fits those limits either. Give me a higher price or a longer time, and I'll look again.`, `${why} In limits mein kuch aur bhi nahi mila. Thoda zyada price ya time bataiye, main phir dekhta hoon.`);
     const { dish, restaurant } = alternative;
     state.offer = { dish_id: dish.id, name: dish.name, quantity };
