@@ -14,6 +14,9 @@ export interface ChatState {
   asked?: boolean;
   /** "make it two" with an empty cart: keep the two for the next message. */
   quantity?: number;
+  /** Price and time limits of the request being worked on. They outlive a "yes", and end with a new request. */
+  maxTotal?: number;
+  maxEta?: number;
   /** Limits stated in this chat, on top of the profile. They only ever get stricter. */
   avoid: string[];
   vegOnly?: boolean;

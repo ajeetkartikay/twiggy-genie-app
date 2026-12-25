@@ -62,7 +62,7 @@ async function connectPglite(): Promise<Database> {
 
 /** Creates the tables and loads the dataset. Safe to run again: it changes nothing the second time. */
 export async function setupDatabase(db: Database) {
-  const read = (file: string) => readFile(path.join(process.cwd(), file), "utf8");
+  const read = (file: string) => readFile(path.join(/*turbopackIgnore: true*/ process.cwd(), file), "utf8");
   await db.runScript(await read("src/db/schema.sql"));
 
   const [{ count }] = await db.query<{ count: number }>("SELECT count(*)::int AS count FROM dishes");

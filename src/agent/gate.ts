@@ -42,8 +42,8 @@ export async function gate(name: string, args: Args, ctx: GateContext): Promise<
           exclude_allergens: [...new Set([...(args.exclude_allergens ?? []), ...state.avoid])],
           ...(state.vegOnly && { veg_only: true }),
           ...(state.jainOnly && { jain_only: true }),
-          ...(wish.maxTotal && { max_price: Math.min(args.max_price ?? Infinity, wish.maxTotal) }),
-          ...(wish.maxEta && { max_eta_minutes: Math.min(args.max_eta_minutes ?? Infinity, wish.maxEta) }),
+          ...(state.maxTotal && { max_price: Math.min(args.max_price ?? Infinity, state.maxTotal) }),
+          ...(state.maxEta && { max_eta_minutes: Math.min(args.max_eta_minutes ?? Infinity, state.maxEta) }),
         },
       };
 
@@ -58,8 +58,8 @@ export async function gate(name: string, args: Args, ctx: GateContext): Promise<
       }
       const already = args.replace_cart ? 0 : ctx.cart.total;
       const total = already + dish.price * (args.quantity ?? 1);
-      if (wish.maxTotal && total > wish.maxTotal) {
-        return no(`That makes the total ₹${total}, above the ₹${wish.maxTotal} the user just set. Pick something cheaper.`);
+      if (state.maxTotal && total > state.maxTotal && wish.action !== "swap") {
+        return no(`That makes the total ₹${total}, above the user's limit of ₹${state.maxTotal}. Offer something cheaper, or ask them for a new limit.`);
       }
       return { allow: true, args };
     }

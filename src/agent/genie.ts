@@ -9,7 +9,7 @@
 import { viewCart } from "@/commerce/cart";
 import type { User } from "@/commerce/users";
 import { loadConversation, saveConversation, type ChatState } from "./conversation";
-import { questionFor } from "./decide";
+import { isEdit, questionFor } from "./decide";
 import type { Emit, Tokens } from "./events";
 import { configuredBrains, runModel } from "./llm-brain";
 import { runRules } from "./rules-brain";
@@ -79,6 +79,7 @@ async function confirmOrder(toolbox: Toolbox, confirmation_id: string, wish: Wis
   const { ok, data } = await toolbox.run("place_order", { confirmation_id });
 
   if (ok) {
+    state.maxTotal = state.maxEta = undefined;
     await toolbox.refreshCart();
     return say(wish.hinglish
       ? `Ho gaya! ${data.restaurant.name} ko order bhej diya, lagbhag ${data.eta_minutes} minute mein aayega.`
@@ -122,4 +123,10 @@ function rememberLimits(state: ChatState, wish: Wish) {
   state.avoid = [...new Set([...state.avoid, ...wish.avoid])];
   state.vegOnly ||= wish.vegOnly;
   state.jainOnly ||= wish.jainOnly;
+
+  // "A dessert under ₹150" is still under ₹150 when the user answers "yes" to a suggestion.
+  // Asking for different food starts a new request, so the old price no longer applies.
+  const newRequest = Boolean(wish.dishWords.length || wish.unknownFood.length || wish.cuisine || wish.meal || wish.restaurant) && !isEdit(wish);
+  state.maxTotal = wish.maxTotal ?? (newRequest ? undefined : state.maxTotal);
+  state.maxEta = wish.maxEta ?? (newRequest ? undefined : state.maxEta);
 }

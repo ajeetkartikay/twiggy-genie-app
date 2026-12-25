@@ -13,16 +13,15 @@ export interface Question { text: string; options: string[] }
 
 export function questionFor(wish: Wish, cart: CartView, alreadyAsked: boolean): Question | null {
   const hi = wish.hinglish;
-  const isEdit = wish.action === "quantity" || wish.action === "swap" || wish.action === "remove";
 
-  if (isEdit && cart.items.length === 0) {
+  if (isEdit(wish) && cart.items.length === 0) {
     const count = wish.quantity ? `${wish.quantity} ` : "";
     return {
       text: hi ? `Aapka cart abhi khaali hai. ${count}kya chahiye?` : `Your cart is empty right now. What would you like${count ? ` ${count}of` : ""}?`,
       options: ["Masala dosa", "Something spicy under ₹300", "Surprise me"],
     };
   }
-  if (isEdit && cart.items.length > 1 && !mentionsCartItem(wish, cart)) {
+  if (isEdit(wish) && cart.items.length > 1 && !mentionsCartItem(wish, cart)) {
     return {
       text: hi ? "Kaunsi dish?" : "Which dish do you mean?",
       options: cart.items.slice(0, 4).map((item) => item.name),
@@ -36,6 +35,8 @@ export function questionFor(wish: Wish, cart: CartView, alreadyAsked: boolean): 
   }
   return null;
 }
+
+export const isEdit = (wish: Wish) => wish.action === "quantity" || wish.action === "swap" || wish.action === "remove";
 
 const mentionsCartItem = (wish: Wish, cart: CartView) =>
   wish.dishWords.some((word) => cart.items.some((item) => item.name.toLowerCase().includes(word)));

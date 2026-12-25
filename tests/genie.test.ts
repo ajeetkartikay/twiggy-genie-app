@@ -86,6 +86,15 @@ describe("a conversation", () => {
     await send("yes");
     expect(await orders()).toBe(1);
   });
+  it("keeps the price limit through a yes, and drops it with a new request", async () => {
+    // Nothing in Hyderabad costs under ₹150, so agreeing to "something" must not buy a ₹272 dish.
+    const { send, user } = await chatAs({ city: "Hyderabad", diet: "veg", allergens: ["tree_nut"] });
+    await send("a dessert under 150");
+    await send("yes");
+    expect((await viewCart(user)).items).toEqual([]);
+    await send("masala dosa");
+    expect((await viewCart(user)).items).toHaveLength(1);
+  });
   it("remembers a limit for the rest of the chat", async () => {
     const { send, user } = await chatAs({ diet: "veg" });
     await send("I am allergic to dairy, find me dinner");
@@ -96,7 +105,7 @@ describe("a conversation", () => {
 
 describe("the gate", () => {
   const context = async (user: User, text: string) =>
-    ({ user, wish: understand(text), state: { avoid: understand(text).avoid }, cart: await viewCart(user), mayReplaceCart: false });
+    ({ user, wish: understand(text), state: { avoid: understand(text).avoid, maxTotal: understand(text).maxTotal }, cart: await viewCart(user), mayReplaceCart: false });
 
   it("never lets a brain place an order, or cancel without being asked", async () => {
     const ctx = await context(await newUser(), "something spicy");
