@@ -16,9 +16,9 @@ export interface Brain { id: string; model: LanguageModel }
 
 /** Every configured model, in order of preference. */
 export function configuredBrains(): Brain[] {
-  const google = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-  const groq = process.env.GROQ_API_KEY;
-  const openrouter = process.env.OPENROUTER_API_KEY;
+  const google = process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim();
+  const groq = process.env.GROQ_API_KEY?.trim();
+  const openrouter = process.env.OPENROUTER_API_KEY?.trim();
   return (process.env.GENIE_MODELS ?? DEFAULT_MODELS).split(",").flatMap((entry) => {
     const id = entry.trim();
     const [provider, name] = [id.slice(0, id.indexOf(":")), id.slice(id.indexOf(":") + 1)];

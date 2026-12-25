@@ -9,13 +9,14 @@ const PROVIDERS = [
 ];
 
 async function checkKey({ variable, url, header }: (typeof PROVIDERS)[number]): Promise<string> {
-  const key = process.env[variable];
+  const key = process.env[variable]?.trim();
   if (!key) return "no key";
+  if (!/^[\x21-\x7e]+$/.test(key)) return "key was pasted wrong: it has spaces, line breaks or hidden dots in it";
   try {
     const { ok, status } = await fetch(url, { headers: header(key), signal: AbortSignal.timeout(5000), cache: "no-store" });
     return ok ? "ready" : `key refused (${status})`;
-  } catch {
-    return "not reachable";
+  } catch (error) {
+    return `not reachable (${error instanceof Error ? error.name : "unknown"})`;
   }
 }
 
