@@ -10,23 +10,27 @@ import { travelMinutes, type Point } from "./places";
 export type OrderStatus = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVERY" | "DELIVERED" | "CANCELLED";
 export interface TimelineStep { status: OrderStatus; at: string }
 
-const SECONDS_PER_MINUTE = Number(process.env.SIM_SECONDS_PER_MINUTE ?? 3);
-// Fixed real-time gaps, so a person has time to cancel before cooking starts.
-const ACCEPT_AFTER_SECONDS = 15;
-const COOK_AFTER_SECONDS = 40;
+/**
+ * When each status begins, in real seconds after ordering. A whole delivery takes a little
+ * over two minutes: long enough to cancel, and to watch the rider come. The ETA in minutes
+ * stays the realistic one, and `minutesLeft` counts it down at this faster pace.
+ */
+const BEGINS_AT = { PLACED: 0, ACCEPTED: 15, PREPARING: 40, OUT_FOR_DELIVERY: 70, DELIVERED: 135 };
 
 export function planTimeline(restaurant: Point, user: Point, prepMinutes: number, now = new Date()) {
-  const travel = travelMinutes(restaurant, user);
-  const pickup = COOK_AFTER_SECONDS + prepMinutes * SECONDS_PER_MINUTE;
-  const at = (seconds: number) => new Date(now.getTime() + seconds * 1000).toISOString();
-  const timeline: TimelineStep[] = [
-    { status: "PLACED", at: at(0) },
-    { status: "ACCEPTED", at: at(ACCEPT_AFTER_SECONDS) },
-    { status: "PREPARING", at: at(COOK_AFTER_SECONDS) },
-    { status: "OUT_FOR_DELIVERY", at: at(pickup) },
-    { status: "DELIVERED", at: at(pickup + travel * SECONDS_PER_MINUTE) },
-  ];
-  return { timeline, eta_minutes: prepMinutes + travel };
+  const timeline = Object.entries(BEGINS_AT).map(([status, seconds]) => (
+    { status, at: new Date(now.getTime() + seconds * 1000).toISOString() } as TimelineStep
+  ));
+  return { timeline, eta_minutes: prepMinutes + travelMinutes(restaurant, user) };
+}
+
+/** The realistic minutes left. The ride counts down its own share, and the kitchen the rest. */
+export function minutesLeft(timeline: TimelineStep[], etaMinutes: number, rideMinutes: number, now = Date.now()): number {
+  const at = (status: OrderStatus) => Date.parse(timeline.find((step) => step.status === status)!.at);
+  const share = (from: number, to: number) => Math.min(1, Math.max(0, (to - now) / (to - from))); // 1 at the start, 0 at the end
+  const kitchen = share(at("PLACED"), at("OUT_FOR_DELIVERY")) * (etaMinutes - rideMinutes);
+  const ride = share(at("OUT_FOR_DELIVERY"), at("DELIVERED")) * rideMinutes;
+  return Math.max(1, Math.ceil(kitchen + ride));
 }
 
 export function currentStatus(timeline: TimelineStep[], now: Date): OrderStatus {

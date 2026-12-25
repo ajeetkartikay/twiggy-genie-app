@@ -64,6 +64,20 @@ export function distanceKm(a: Point, b: Point): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+const DELIVERY_RADIUS_KM = 30;
+
+/** The neighbourhood closest to a pin on the map, or null when Twiggy does not deliver there. */
+export function nearestArea(point: Point): { city: string; area: string } | null {
+  let best = { city: "", area: "", km: Infinity };
+  for (const [city, areas] of Object.entries(NEIGHBOURHOODS)) {
+    for (const [area, center] of Object.entries(areas)) {
+      const km = distanceKm(point, center);
+      if (km < best.km) best = { city, area, km };
+    }
+  }
+  return best.km <= DELIVERY_RADIUS_KM ? { city: best.city, area: best.area } : null;
+}
+
 const ROAD_FACTOR = 1.3; // roads are longer than a straight line
 const RIDER_KM_PER_HOUR = 25;
 

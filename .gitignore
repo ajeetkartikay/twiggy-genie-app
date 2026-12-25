@@ -7,3 +7,6 @@ node_modules/
 .DS_Store
 next-env.d.ts
 AGENTS.md
+
+# Copied from maplibre-gl by scripts/copy-map-worker.mjs
+public/map/

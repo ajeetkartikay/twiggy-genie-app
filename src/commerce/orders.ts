@@ -12,7 +12,8 @@ import {
 import { getRestaurant } from "./catalog";
 import { TwiggyError } from "./errors";
 import { assertSafe, HIGH_VALUE_LIMIT } from "./guardrails";
-import { currentStatus, planTimeline, type OrderStatus, type TimelineStep } from "./simulator";
+import { travelMinutes } from "./places";
+import { currentStatus, minutesLeft, planTimeline, type OrderStatus, type TimelineStep } from "./simulator";
 import type { User } from "./users";
 
 const CONFIRMATION_MINUTES = 10;
@@ -82,9 +83,9 @@ export async function placeOrder(user: User, confirmationId: string) {
     const { timeline, eta_minutes } = planTimeline(restaurant as any, user, prep);
     const orderId = newId("ord");
     await q(
-      `INSERT INTO orders (id, user_id, restaurant_id, confirmation_id, total, eta_minutes, address, status, timeline)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'PLACED', $8::jsonb)`,
-      [orderId, user.id, restaurant.id, confirmationId, confirmation.total, eta_minutes, user.address, JSON.stringify(timeline)],
+      `INSERT INTO orders (id, user_id, restaurant_id, confirmation_id, total, eta_minutes, address, status, timeline, drop_lat, drop_lng)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'PLACED', $8::jsonb, $9, $10)`,
+      [orderId, user.id, restaurant.id, confirmationId, confirmation.total, eta_minutes, user.address, JSON.stringify(timeline), user.lat, user.lng],
     );
     for (const item of items) {
       await q(
@@ -127,9 +128,7 @@ export async function trackOrder(user: User, orderId?: string) {
   if (!order) throw new TwiggyError("order_not_found", orderId ? `You have no order ${orderId}.` : "You have no orders yet.", {}, 404);
   const status = await syncStatus(query, order);
   const timeline = order.timeline as TimelineStep[];
-  const start = Date.parse(timeline[0].at);
-  const end = Date.parse(timeline[timeline.length - 1].at);
-  const left = Math.min(1, Math.max(0, (end - Date.now()) / (end - start)));
+  const ride = travelMinutes({ lat: order.lat, lng: order.lng }, { lat: order.drop_lat ?? user.lat, lng: order.drop_lng ?? user.lng });
   return {
     order_id: order.id as string,
     status,
@@ -141,7 +140,7 @@ export async function trackOrder(user: User, orderId?: string) {
     deliver_to: order.address as string,
     placed_at: new Date(order.placed_at).toISOString(),
     eta_minutes: order.eta_minutes as number,
-    minutes_left: status === "DELIVERED" || status === "CANCELLED" ? 0 : Math.max(1, Math.ceil(left * order.eta_minutes)),
+    minutes_left: status === "DELIVERED" || status === "CANCELLED" ? 0 : minutesLeft(timeline, order.eta_minutes, ride),
     can_cancel: status === "PLACED" || status === "ACCEPTED",
     timeline,
   };
@@ -161,6 +160,27 @@ export async function cancelOrder(user: User, orderId: string) {
   });
   return trackOrder(user, orderId);
 }
+
+/** Finished and running orders, newest first, for the profile page. */
+export async function orderHistory(user: User, limit = 20) {
+  const orders = await query(
+    `SELECT o.id, o.status, o.timeline, o.total, o.placed_at, o.address, r.name AS restaurant,
+            (SELECT jsonb_agg(jsonb_build_object('dish_id', i.dish_id, 'name', i.name, 'quantity', i.quantity)) FROM order_items i WHERE i.order_id = o.id) AS items
+     FROM orders o JOIN restaurants r ON r.id = o.restaurant_id
+     WHERE o.user_id = $1 ORDER BY o.placed_at DESC LIMIT $2`,
+    [user.id, limit],
+  );
+  return orders.map((o) => ({
+    order_id: o.id as string,
+    status: o.status === "CANCELLED" ? ("CANCELLED" as const) : currentStatus(o.timeline, new Date()),
+    restaurant: o.restaurant as string,
+    items: o.items as { dish_id: string; name: string; quantity: number }[],
+    total: o.total as number,
+    placed_at: new Date(o.placed_at).toISOString(),
+    deliver_to: o.address as string,
+  }));
+}
+export type PastOrder = Awaited<ReturnType<typeof orderHistory>>[number];
 
 /** Preference memory: what this user orders most, optionally from one restaurant. */
 export async function usualOrder(user: User, restaurantName?: string) {

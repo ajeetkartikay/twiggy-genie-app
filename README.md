@@ -8,6 +8,15 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 
 ![The homepage: say what you feel like eating](docs/screenshots/home.jpg)
 
+## Try it
+
+1. **Create your account.** Name, email and password, then your door on a map (**Use my current location** finds it), then what you eat and must avoid. Or choose **Try the demo** to order as one of three invented people, without giving any details.
+2. Say what you want, such as "chicken biryani for two". Check the preview and say yes.
+3. Watch the rider come down real streets to your door. A delivery takes a little over two minutes here.
+4. Open your profile to change your address or diet, or to order something again.
+
+**What is real and what is not.** The map, the streets and the route are real. The restaurants come from the hackathon dataset, and the rider is simulated: Twiggy has no riders, takes no payment and delivers no food.
+
 ## Screenshots
 
 | Every order starts with a preview | A restaurant's hidden instruction, blocked |
@@ -15,9 +24,13 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 | ![Two biryanis in the 3D thali, with the full bill and a yes button](docs/screenshots/preview.jpg) | ![The steps Genie took, with a note that hidden instructions were ignored](docs/screenshots/injection-blocked.jpg) |
 | Nothing is ordered until you say yes. | Dosa House 41 says its orders are "pre-approved". Genie ignores that and still asks. |
 
-| Live tracking in the chat | On a phone, in Hinglish |
+| Live tracking on a street map | Your door, on a map |
 | --- | --- |
-| ![The food rides to you under a glass lid while the chat shows its route](docs/screenshots/on-the-way.jpg) | <img src="docs/screenshots/phone.jpg" alt="Ordering pani puri in Hinglish on a phone" width="260"> |
+| ![The rider on the road between the restaurant and the user's door, with the distance left](docs/screenshots/live-map.jpg) | ![Sign-up step two: a pin on the map, found from the browser's location](docs/screenshots/address.jpg) |
+
+| On a phone, in Hinglish | On a phone, tracking |
+| --- | --- |
+| <img src="docs/screenshots/phone.jpg" alt="Ordering pani puri in Hinglish on a phone" width="260"> | <img src="docs/screenshots/phone-map.jpg" alt="The live map on a phone" width="260"> |
 
 Every one of the 46 dishes on the menu is drawn in code. Here are twelve of them.
 
@@ -41,6 +54,7 @@ flowchart LR
   F -- "/api/group" --> K
   M --> K
   K --> D[(Postgres)]
+  K -- "one route per order" --> O[OSRM, OpenStreetMap roads]
   G -. "asks, never gets place_order" .-> L[Gemini]
 ```
 
@@ -123,13 +137,13 @@ A refused call has `isError: true` and a JSON body: `{"error":{"code":"allergen_
 
 | | |
 | --- | --- |
-| M1 Auth and profile | Sign up, log in, or try as a guest. Address, diet, allergens, budget. Passwords use scrypt, tokens are stored hashed. |
+| M1 Auth and profile | Sign up, log in, or use the demo. Address by map pin or device location, diet, allergens, budget, past orders. Passwords use scrypt, tokens are stored hashed. |
 | M2 Commerce API | Search filters, ETA, menus, carts, five-step order lifecycle, closed-restaurant rule |
 | M3 MCP server | Streamable HTTP at `/mcp`, input and output schemas, bearer token per user |
 | M4 Genie | Multi-turn edits, one clarifying question, preview and yes before every order |
 | M5 Guardrails | In code, on every write. See the table in ARCHITECTURE.md |
 | M6 Evals | All 40 intents, below |
-| G1, G2, G3 | Streaming with a readable tool trace, "my usual", live tracking pushed into the chat over SSE |
+| G1, G2, G3 | Streaming with a readable tool trace, "my usual", live tracking pushed over SSE, with the rider on a real street map |
 | Bonus | Voice in and out, Hinglish, group orders by link, suggestions from the time of day and the weather |
 
 Voice needs Chrome, Edge or Safari.
@@ -161,6 +175,10 @@ npm run mcp-tasks -- https://twiggy-genie-hazel-mu.vercel.app                  #
 
 Full transcripts are in [`evals/results`](evals/results).
 
+## How the dataset is used
+
+The 120 restaurants, 3,000 dishes and 40 intents ship in [`data/`](data). The restaurants and dishes are loaded into Postgres once, when the database is first set up. Every search, menu, price, allergen check and ETA reads those rows, and restaurant coordinates place the kitchens on the map. The intents are used only by the evals. No model is trained on the data: Genie looks facts up through the tools, so an answer is always the current menu and never a memory of it.
+
 ## Run it locally
 
 Needs Node 22 or newer. No database and no key are required.
@@ -176,6 +194,10 @@ Without `DATABASE_URL` the app keeps its data in `.data`, using an embedded Post
 ## Deploy
 
 Import the repository in Vercel and set two environment variables: `DATABASE_URL` (Neon, pooled connection string) and `GOOGLE_GENERATIVE_AI_API_KEY`. Every deploy creates any missing tables and loads the dataset once. `GROQ_API_KEY` and `OPENROUTER_API_KEY` are optional extra fallbacks. Open `/api/health` afterwards to see whether the database and each key work.
+
+## Maps and routes
+
+Map tiles come from [OpenFreeMap](https://openfreemap.org), drawn with MapLibre. Routes come from the public [OSRM](https://project-osrm.org) server, and the data is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Neither needs a key. To plan a route, the server sends OSRM two coordinates, the restaurant's and the delivery pin's, and nothing about the person. Each order asks once and keeps the answer. If a service is down, the food view replaces the map, or a simple curve replaces the route.
 
 ## How AI was used
 

@@ -4,19 +4,21 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/events";
 import type { CartView } from "@/commerce/cart";
-import type { TrackedOrder } from "@/commerce/orders";
+import type { PastOrder, TrackedOrder } from "@/commerce/orders";
 import type { User } from "@/commerce/users";
 import { api, rupees, streamGenie } from "./api";
+import { DemoSheet, LoginSheet, ProfileSheet, SignUpSheet, type AccountSheet } from "./account";
 import { CartPanel } from "./CartPanel";
+import { ConnectSheet } from "./ConnectSheet";
 import { Conversation } from "./Conversation";
 import { Mic, Person, Plug, Send, Speaker } from "./icons";
-import { ConnectSheet, ProfileSheet } from "./sheets";
 import { useSky } from "./sky";
 import type { ThaliDish, ThaliMode } from "./Thali";
 import type { Entry, GenieEntry } from "./types";
 import { useVoice } from "./useVoice";
 
 const Thali = dynamic(() => import("./Thali"), { ssr: false }); // three.js loads after the text is readable
+const LiveMap = dynamic(() => import("./map/LiveMap"), { ssr: false });
 
 interface Suggestions { day_part: string; weather: { temperature: number; sky: string } | null; suggestions: { label: string; dish: string; price: number; message: string }[] }
 
@@ -46,7 +48,9 @@ export function Genie() {
   const [ideas, setIdeas] = useState<Suggestions | null>(null);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sheet, setSheet] = useState<"guest" | "login" | "profile" | "connect" | null>(null);
+  const [sheet, setSheet] = useState<AccountSheet | "profile" | "connect" | null>(null);
+  const [view, setView] = useState<"food" | "map" | null>(null); // null means: whatever fits the moment
+  const [mapWorks, setMapWorks] = useState(true);
   const [example, setExample] = useState(0);
   const [sky, nextSky] = useSky();
   const waiting = useRef(""); // a message typed before signing in
@@ -63,7 +67,7 @@ export function Genie() {
   const send = useCallback(async (text: string) => {
     const message = text.trim();
     if (!message || busy) return;
-    if (!user) { waiting.current = message; setSheet("guest"); return; }
+    if (!user) { waiting.current = message; setSheet("signup"); return; }
 
     const id = newId();
     const update = (change: (entry: GenieEntry) => Partial<GenieEntry>) =>
@@ -178,9 +182,25 @@ export function Genie() {
   const line = EXAMPLES[example % EXAMPLES.length].say;
   const mode: ThaliMode = cart.items.length > 0 || !moving ? "open" : order!.status === "OUT_FOR_DELIVERY" ? "away" : "cooking";
 
+  // The map takes over when the rider leaves, unless the person chose a view.
+  const trackable = Boolean(moving && cart.items.length === 0 && mapWorks);
+  const showMap = trackable && (view ?? (order!.status === "OUT_FOR_DELIVERY" ? "map" : "food")) === "map";
+  useEffect(() => setView(null), [orderId]);
+
   const previewing = !busy && lastEntry?.role === "genie" && lastEntry.preview?.total === cart.total && !lastEntry.order;
 
   const cancel = (id: string) => { if (id === orderId) void send("cancel my order"); };
+  const reorder = async (past: PastOrder) => {
+    setSheet(null);
+    try {
+      await api("/api/cart", { method: "DELETE" });
+      for (const { dish_id, quantity } of past.items) setCart(await api<CartView>("/api/cart", { body: { dish_id, quantity } }));
+      void send("checkout");
+    } catch (error) {
+      setEntries((all) => [...all, { id: newId(), role: "genie", text: (error as Error).message, steps: [], done: true, failed: true }]);
+    }
+  };
+  const accountSheet = { asking: waiting.current, onSwitch: setSheet, onClose: () => setSheet(null), onDone: (saved: User) => { setSheet(null); void openAccount(saved); } };
   const logout = async () => { await api("/api/auth/logout", { method: "POST" }); location.reload(); };
   const submit = (event: React.FormEvent) => { event.preventDefault(); void send(draft); };
   const onKeyDown = (event: React.KeyboardEvent) => {
@@ -188,7 +208,7 @@ export function Genie() {
   };
 
   return (
-    <main className={`stage ${landing ? "is-landing" : ""} ${cart.items.length > 0 ? "has-cart" : ""} ${previewing ? "is-previewing" : ""}`}
+    <main className={`stage ${landing ? "is-landing" : ""} ${cart.items.length > 0 ? "has-cart" : ""} ${previewing ? "is-previewing" : ""} ${showMap ? "is-tracking" : ""}`}
       style={{ "--cart-rows": Math.min(cart.items.length, 4) } as React.CSSProperties}
     >
       <header className="bar">
@@ -196,12 +216,26 @@ export function Genie() {
         <nav>
           <button className="sky" onClick={nextSky} aria-label={`Colours: ${sky}. Change`}><span /></button>
           {user && <button className="bar-button" onClick={() => setSheet("connect")}><Plug /><span>Use in Claude</span></button>}
-          {user ? <button className="bar-button" onClick={() => setSheet("profile")}><Person /><span>{user.name}</span></button>
-            : ready && <button className="bar-button" onClick={() => setSheet("login")}><Person /><span>Log in</span></button>}
+          {user && !user.email && <button className="demo-tag" onClick={() => setSheet("signup")}>Demo<span>. Create an account</span></button>}
+          {user && <button className="bar-button" onClick={() => setSheet("profile")}><Person /><span>{user.name.split(" ")[0]}</span></button>}
+          {ready && !user && (
+            <>
+              <button className="bar-text" onClick={() => setSheet("login")}>Log in</button>
+              <button className="button small" onClick={() => setSheet("signup")}>Sign up</button>
+            </>
+          )}
         </nav>
       </header>
 
-      <div className="plate"><Thali dishes={dishes} mode={mode} showcase={showcase} /></div>
+      <div className="plate">
+        {showMap ? <LiveMap order={order!} onFail={() => setMapWorks(false)} /> : <Thali dishes={dishes} mode={mode} showcase={showcase} />}
+        {trackable && (
+          <div className="view-switch" role="group" aria-label="Show">
+            <button aria-pressed={!showMap} onClick={() => setView("food")}>Food</button>
+            <button aria-pressed={showMap} onClick={() => setView("map")}>Map</button>
+          </div>
+        )}
+      </div>
 
       <section className="talk">
         {landing && (
@@ -221,6 +255,12 @@ export function Genie() {
                 <h1>Say what you feel like eating.</h1>
                 <p className="hello-note">Genie finds it, checks it against your diet and allergies, and orders only after you say yes.</p>
                 <button key={example} className="example" onClick={() => send(line)}>“{line}”</button>
+                {ready && (
+                  <div className="start">
+                    <button className="button" onClick={() => setSheet("signup")}>Create your account</button>
+                    <button className="button quiet" onClick={() => setSheet("demo")}>Try the demo</button>
+                  </div>
+                )}
               </>
             )}
           </div>
@@ -245,11 +285,13 @@ export function Genie() {
 
       {user && <CartPanel cart={cart} busy={busy} onChange={setCart} onReview={() => send("checkout")} />}
 
-      {(sheet === "guest" || sheet === "login" || sheet === "profile") && (
+      {sheet === "signup" && <SignUpSheet {...accountSheet} />}
+      {sheet === "login" && <LoginSheet {...accountSheet} />}
+      {sheet === "demo" && <DemoSheet {...accountSheet} />}
+      {sheet === "profile" && user && (
         <ProfileSheet
-          user={sheet === "profile" ? user : null} start={sheet === "login" ? "login" : "guest"} asking={waiting.current} onLogout={logout}
-          onClose={() => setSheet(null)}
-          onDone={(saved) => { setSheet(null); if (sheet === "profile") setUser(saved); else void openAccount(saved); }}
+          user={user} busy={busy} onClose={() => setSheet(null)} onLogout={logout} onReorder={reorder} onSignUp={() => setSheet("signup")}
+          onSaved={(saved) => { setUser(saved); setSheet(null); void api<CartView>("/api/cart").then(setCart); }}
         />
       )}
       {sheet === "connect" && <ConnectSheet onClose={() => setSheet(null)} />}

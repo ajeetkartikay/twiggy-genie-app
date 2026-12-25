@@ -28,7 +28,7 @@ flowchart LR
 | `src/auth` | Passwords, tokens, rate limits. |
 | `src/db` | `schema.sql` and a small query helper. |
 | `src/app` | Routes. Thin: read the request, call the core, answer. |
-| `src/ui` | The web app. `Thali.tsx` draws the 3D plate, `food/dishes.ts` is the recipe for each of the 46 dishes, and `food/models.ts` builds the ingredients from simple shapes. |
+| `src/ui` | The web app. `Thali.tsx` draws the 3D plate, `food/dishes.ts` is the recipe for each of the 46 dishes, and `food/models.ts` builds the ingredients from simple shapes. `map/` holds the live map and the address map, and `account.tsx` the sign-up, demo and profile. |
 | `evals`, `tests` | Intent evals, MCP ordering tasks, unit and flow tests. |
 
 ## The confirmation id
@@ -104,10 +104,10 @@ Default budget is a filter and a warning, not a wall. It applies when a request 
 
 ## Data model
 
-- `users` hold the profile. Guests and eval users are ordinary users without an email.
+- `users` hold the profile. Demo and eval users are ordinary users without an email.
 - `tokens` covers web sessions, MCP tokens and eval tokens. Only a SHA-256 hash is stored.
 - `carts`: a partial unique index allows one open cart per user. `cart_items.added_by` names the friend in a group order.
-- `confirmations`, `orders`, `order_items`: an order keeps its own copy of names and prices.
+- `confirmations`, `orders`, `order_items`: an order keeps its own copy of names, prices, the delivery pin and the route.
 - `conversations` keeps Genie's state on the server, so a browser can't forge a pending order.
 
 Every query about a cart or an order filters by the user id from the token. No tool accepts a user id.
@@ -117,7 +117,14 @@ Every query about a cart or an order filters by the user id from the token. No t
 - ETA = the dish's `prep_minutes` + travel. Travel is the haversine distance × 1.3 for real roads, at 25 km/h. For a cart, the slowest dish decides.
 - Restaurant names in the dataset can mislead: "Biryani Express 31" is a dessert kitchen. A name counts in search only when it is spelled out in full.
 - `is_open` decides whether a restaurant takes orders, as the dataset README says. `open_hours` is not enforced, because then every order at 2 AM would fail.
-- The simulator writes the time of every status when an order is placed. Reading an order compares that plan with the clock. No background worker is needed, which suits serverless hosting.
+- The simulator writes the time of every status when an order is placed. Reading an order compares that plan with the clock. No background worker is needed, which suits serverless hosting. A delivery takes 135 real seconds, so it can be watched, while the ETA stays the realistic number of minutes.
+
+## The live map
+
+- `commerce/route.ts` asks OSRM for the road from the restaurant to the delivery pin, once per order, and stores it on the order. If OSRM fails, it returns a curve and says `on_roads: false`.
+- The browser gets the route once. `ui/map/travel.ts` works out where the rider is from the order's timeline and the clock, 30 times a second. No position is sent over the network, and a reload shows the rider in the same place.
+- With real riders, only that one function would change: it would read the rider's last GPS position instead of the clock.
+- The browser asks for the user's location only when they press the button. The pin decides the city and the area, and a pin more than 30 km from every known area is refused by the server.
 
 ## Choices and their cost
 
@@ -130,9 +137,12 @@ Every query about a cart or an order filters by the user id from the token. No t
 | Genie calls the MCP server in memory | Same tools and rules, no network hop | The HTTP layer is tested by `evals/mcp-tasks.ts` instead |
 | Order and cart streams poll the database | No extra service | A check every 1.5 to 2.5 seconds per open page |
 | 3D thali drawn in code | No downloads, and any dish gets a look | About 150 KB more JavaScript, loaded after the text |
+| Free public map and route servers | No key, no account, no bill | No uptime promise, so both have a fallback |
 
 ## Known limits
 
+- The rider is simulated, and there is no payment.
+- There is no password reset yet, because that needs an email service. Emails are not verified either.
 - MCP clients use a bearer token. OAuth sign-in would let people connect from claude.ai without copying one.
 - The dataset tracks seven allergens. For any other, Genie warns that it can't check.
 - Friends in a group order are identified by the name they type.

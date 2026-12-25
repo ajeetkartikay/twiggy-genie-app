@@ -121,3 +121,8 @@ CREATE TABLE IF NOT EXISTS rate_limits (
   window_start timestamptz NOT NULL,
   hits         int NOT NULL
 );
+
+-- Added with the live map: the exact drop-off point, and the road route once it is known.
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS drop_lat double precision;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS drop_lng double precision;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS route jsonb;

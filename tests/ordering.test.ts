@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { query } from "@/db";
 import { updateProfile } from "@/commerce/users";
-import { currentStatus, planTimeline } from "@/commerce/simulator";
+import { currentStatus, minutesLeft, planTimeline } from "@/commerce/simulator";
 import { travelMinutes, NEIGHBOURHOODS } from "@/commerce/places";
 import { findDish, mcpFor, newUser, OPEN } from "./helpers";
 
@@ -119,6 +119,11 @@ describe("orders", () => {
     expect(timeline.map((s) => currentStatus(timeline, new Date(s.at)))).toEqual(
       ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"],
     );
+    const ride = travelMinutes(from, to);
+    const left = timeline.map((s) => minutesLeft(timeline, eta_minutes, ride, Date.parse(s.at)));
+    expect(left[0]).toBe(eta_minutes);
+    expect(left[3]).toBe(ride);
+    expect(left).toEqual([...left].sort((a, b) => b - a)); // it never goes up
   });
 });
 
