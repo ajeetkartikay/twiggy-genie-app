@@ -30,6 +30,8 @@ export class Toolbox {
   toolCalls = 0;
   cartChanged = false;
   previewed = false;
+  /** Set when this turn looked at an order that was really placed. */
+  sawOrder = false;
   /** Set when the server refused to mix restaurants, so the next message may agree to replace the cart. */
   replaceBlocked = false;
 
@@ -68,7 +70,7 @@ export class Toolbox {
       this.context.state.pending = { confirmation_id: data.confirmation_id, stage: 1 };
       this.emit({ type: "preview", preview: data, stage: 1 });
     }
-    if (ok && (name === "track_order" || name === "cancel_order" || name === "place_order" || name === "rate_order")) this.emit({ type: "order", order: data });
+    if (ok && (name === "track_order" || name === "cancel_order" || name === "place_order" || name === "rate_order")) { this.sawOrder = true; this.emit({ type: "order", order: data }); }
     if (data.error?.code === "different_restaurant") this.replaceBlocked = true;
     return { ok, data };
   }

@@ -26,7 +26,7 @@ export const asStars = (text: string) => (/^(one|two|three|four|five|[1-5])$/.te
 export function spoken(reply: string, preview?: Preview, options?: string[], placed = false): string {
   if (placed) return reply;
   if (preview) {
-    const lead = reply.replace(/\s*(Shall I (place|order) it|Order kar doon)\?\s*$/, "").trim();
+    const lead = reply.split(/(?<=[.!?])\s+/).filter((line) => !/\bsay yes\b|Shall I (place|order) it|Order kar doon/i.test(line)).join(" "); // asked once, at the end
     const items = preview.items.map((i) => `${i.quantity} ${i.name}`).join(", ");
     const bill = `${items}, from ${preview.restaurant.name}. ${rupees(preview.total)} in total, in about ${preview.eta_minutes} minutes.`;
     const already = lead.includes(rupees(preview.total)) && lead.includes(preview.restaurant.name); // Genie said it all in the reply

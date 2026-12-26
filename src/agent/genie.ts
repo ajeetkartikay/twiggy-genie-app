@@ -64,7 +64,8 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
       await toolbox.run("preview_order"); // the preview is a rule, not a model's good habit
     }
     // A model must never leave someone believing that food is on its way.
-    if (/\b(order (is|has been|was)|i('ve| have)) (now )?(placed|confirmed)\b/i.test(reply)) {
+    // Talking about an order it just looked up is fine: that one exists.
+    if (!toolbox.sawOrder && /\b(order (is|has been|was)|i('ve| have)) (now )?(placed|confirmed)\b/i.test(reply)) {
       say(" To be clear, nothing is ordered until you say yes to the preview.");
     }
     if (!reply.trim()) say(toolbox.previewed ? "Here is your preview. Shall I place it?" : "Sorry, I didn't catch that. What would you like to eat?");
