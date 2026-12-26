@@ -13,7 +13,7 @@ export interface Wish {
   /** A plain yes or no, with nothing else attached. */
   yes: boolean;
   no: boolean;
-  action: "find" | "quantity" | "swap" | "remove" | "track" | "cancel" | "usual" | "view_cart" | "clear" | "rate" | null;
+  action: "find" | "quantity" | "swap" | "remove" | "track" | "cancel" | "may_cancel" | "keep_order" | "usual" | "view_cart" | "clear" | "rate" | null;
   /** A line for the rider, such as "Leave at the door". */
   note?: string;
   dishWords: string[];
@@ -31,6 +31,8 @@ export interface Wish {
   maxSpice?: number;
   lessSpicy: boolean;
   vegOnly: boolean;
+  /** "I am not vegetarian". It takes back a "vegetarian" said earlier in the chat. */
+  notVeg: boolean;
   jainOnly: boolean;
   avoid: string[];
 }
@@ -78,6 +80,7 @@ const EMPTY_WORDS = new Set(
    hi hello hey genie ok okay yes no not so very really just up office home friends family people person two one lets let do
    what which who how when where why whats help menu suggest recommend recommendation options option craving mood feel feeling
    kuch mujhe chahiye khana khane hai hain ka ki ke ko se do kar karo mangwa mangwao accha acha achha bhook lagi lag rahi bhai yaar haan isko bina plate plates
+   sorry allergic allergy actually longer main hoon hun nahi nahin
    yet sure theek thik dikhao dikha batao wala wali add also extra more another same`
     .split(/\s+/),
 );
@@ -107,13 +110,15 @@ export function understand(raw: string): Wish {
 
   const avoid = readAvoided(text);
   // "no peanuts" must not make "peanut" look like something the user wants.
-  text = text.replace(AVOID_PHRASE, " ").replace(FREE_PHRASE, " ");
+  text = text.replace(AVOID_PHRASE, " ").replace(FREE_PHRASE, " ").replace(ALLERGIC_TO, " ");
 
   const restaurant = readRestaurant(raw);
   if (restaurant) text = text.replace(restaurant.toLowerCase(), " ");
 
   const lessSpicy = /\b(less|not (?:too |so |very )?|non[- ]?|kam|low) ?(spicy|spice|teekha|tikha|hot)\b|\bmild(er)?\b/.test(text);
   const spicy = !lessSpicy && /\b(spicy|spicier|teekha|tikha|teekhi|fiery|hot and)\b/.test(text);
+  const notVeg = NOT_VEG.test(text);
+  text = text.replace(NOT_VEG, " "); // "not vegan but vegetarian" must still leave "vegetarian" to read
   const vegan = /\bvegan\b/.test(text);
   const vegOnly = vegan || /\b(vegetarian|shakahari|pure veg|only veg|veg only|(?:i am|i'm|im) veg)\b/.test(text);
   const cuisine = CUISINES.find(([pattern]) => pattern.test(text))?.[1];
@@ -140,20 +145,28 @@ export function understand(raw: string): Wish {
     maxEta: eta ? Number(eta[1]) : undefined,
     minSpice: spicy ? 3 : undefined,
     maxSpice: lessSpicy || /\blight\b/.test(text) ? 2 : undefined,
-    lessSpicy, vegOnly,
+    lessSpicy, vegOnly, notVeg,
     jainOnly: /\bjain\b/.test(text),
     avoid: vegan ? [...new Set([...avoid, "dairy", "egg"])] : avoid,
   };
 }
 
-const ALLERGEN_WORD = "(?:peanuts?|groundnuts?|moo?ng(?:ph|f)ali|mungfali|tree nuts?|nuts?|almonds?|cashews?|dairy|milk|lactose|gluten|wheat|soya?|eggs?|anda|shellfish|prawns?|crabs?)";
+const NOT_VEG = /\b(?<!why )(?:not|isn't|ain't|no longer|don't (?:only )?eat only|don't only eat)\s+(?:a |an |pure |strictly |only )*veg(?:etarian|an)?\b|\b(?:veg(?:etarian|an)?|shakahari) (?:nahi|nahin)\b/;
+
+// The last group is not in the dataset. Knowing the words lets Genie say that it can't check them.
+const ALLERGEN_WORD = "(?:peanuts?|groundnuts?|moo?ng(?:ph|f)ali|mungfali|tree nuts?|nuts?|almonds?|cashews?|dairy|milk|lactose|gluten|wheat|soya?|eggs?|anda|shellfish|prawns?|crabs?|mustard|sesame|fish|sea ?food|coconut|mushrooms?|corn|garlic|onions?)";
 const LIST = `(?:any |added |the )?${ALLERGEN_WORD}(?:(?:\\s*,\\s*|\\s+(?:and|or|aur|&)\\s+)(?:no )?${ALLERGEN_WORD})*`;
-const AVOID_PHRASE = new RegExp(`\\b(?:no|without|avoid|bina|allergic to|allergy to|allergy hai|can't (?:eat|have)|cannot (?:eat|have)|don't (?:eat|want))\\s+${LIST}`, "g");
+const AVOID_PHRASE = new RegExp(`\\b(?:not |no longer )?(?:no|without|avoid|bina|allergic to|allergy to|allergy hai|can't (?:eat|have)|cannot (?:eat|have)|don't (?:eat|want))\\s+${LIST}`, "g");
 const FREE_PHRASE = new RegExp(`\\b${LIST}[\\s-]*(?:free|allergy|allergies|nahi|se allergy)\\b`, "g");
+/** Any other word after "allergic to", such as "kiwi". */
+const ALLERGIC_TO = /\b(?:not |no longer )?(?:allergic|allergy) to (?:any |the |all )?([a-z]{3,})/;
 
 function readAvoided(text: string): string[] {
-  const phrases = [...(text.match(AVOID_PHRASE) ?? []), ...(text.match(FREE_PHRASE) ?? [])];
+  const isLimit = (phrase: string) => !/^(not|no longer) /.test(phrase); // "I am not allergic to nuts"
+  const phrases = [...(text.match(AVOID_PHRASE) ?? []), ...(text.match(FREE_PHRASE) ?? [])].filter(isLimit);
   const found = phrases.flatMap((phrase) => phrase.match(new RegExp(ALLERGEN_WORD, "g")) ?? []);
+  const other = text.replace(AVOID_PHRASE, " ").match(ALLERGIC_TO);
+  if (other && isLimit(other[0]) && !EMPTY_WORDS.has(other[1])) found.push(other[1]);
   return normaliseAllergens(found);
 }
 
@@ -173,6 +186,19 @@ function readNote(raw: string): string | undefined {
   return (text.match(/^(?:add a )?note(?: for the (?:rider|kitchen))?:\s*(.+)$/i) ?? text.match(NOTE_WORDS))?.[1].slice(0, 140);
 }
 
+// "I don't want to cancel", "cancel mat karo". The words between must belong to the refusal,
+// so that "I don't want it anymore, cancel my order" is still a request.
+const REFUSES = /\b(?:don't|dont|do not|never|not|no need to|mat)\s+(?:(?:you|ever|dare|just|please|want|need|wish|have|going|to|me|kar|karo)\s+)*cancel|\bcancel\s+(?:(?:it|this|that|my|the|order|kar|karo|karna|karne)\s+)*(?:mat|na|nahi|nahin)\b(?! chahiye)|\bmat karo cancel/;
+const ASKS = /\b(?:can|could|may|should|do|did|will|if) (?:i|we)\b|\b(?:can|could|will|did) (?:it|you still|this|that|my order|the order)\b|\bdid you\b|\btoo late\b|\bcan(?:'t|not| not) cancel|\bpossible\b|\bhow (?:do|to|can)\b|\b(?:if|unless|agar|why|when)\b|\bcancel (?:ho|kar|karna) ?(?:sakta|sakte|sakti|payega|possible)/;
+
+/** Only a clear request cancels an order. A refusal keeps it, and a question gets an answer. */
+function readCancel(text: string): "cancel" | "may_cancel" | "keep_order" {
+  if (REFUSES.test(text)) return "keep_order";
+  const wantsItCancelled = /\b(?:want|get|have|need) (?:it|this|that|my order|the order) cancell?ed\b/.test(text);
+  if (ASKS.test(text) || (/\bcancel(?:l?ed|lation|l?ing)\b/.test(text) && !wantsItCancelled)) return "may_cancel";
+  return "cancel";
+}
+
 function readQuantity(text: string): number | undefined {
   const digits = text.match(/\b(\d{1,2})\b/);
   if (digits) return Number(digits[1]);
@@ -186,7 +212,7 @@ function readQuantity(text: string): number | undefined {
 function readAction(text: string, quantity: number | undefined, dishWords: string[]): Wish["action"] {
   if (/\b(track|where('s| is) my|order status|status of|how long|kahan (hai|pahuncha|tak)|kitni der)\b/.test(text)) return "track";
   if (/\brate (it|that|this|my|the)\b/.test(text) || /^(?:(?:it was|i(?:'d| would)? give it|give it)(?: a)? )?(?:one|two|three|four|five|[1-5]) (?:stars?|out of (?:5|five))[.!]?$/.test(text.trim())) return "rate";
-  if (/\bcancel\b/.test(text)) return "cancel";
+  if (/\bcancel/.test(text)) return readCancel(text);
   if (/\b(clear|empty)\b.*\bcart\b|\bstart over\b/.test(text)) return "clear";
   if (/\b(usual|same as last|last order|phir se wahi|hamesha wala)\b/.test(text)) return "usual";
   if (/\b(swap|replace|instead of|switch|badal)\b|\bchange the\b/.test(text)) return "swap";

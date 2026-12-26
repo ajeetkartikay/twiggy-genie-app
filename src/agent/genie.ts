@@ -2,13 +2,15 @@
  * One turn of conversation, from message to reply.
  *
  *   understand -> yes to a preview?  -> place_order          (code only, no model)
+ *              -> unsafe dish in the cart?  -> take it out  (code only, no model)
  *              -> unclear?           -> one question         (decide.ts)
  *              -> otherwise          -> a brain with tools   (model, or rules)
  *              -> cart changed?      -> preview_order        (always)
  */
 import { viewCart } from "@/commerce/cart";
+import { safetyProblems, untrackedAllergens, untrackedWarning } from "@/commerce/guardrails";
 import type { User } from "@/commerce/users";
-import { loadConversation, saveConversation, type ChatState } from "./conversation";
+import { chatEater, loadConversation, saveConversation, type ChatState } from "./conversation";
 import { isEdit, questionFor } from "./decide";
 import type { Emit, Tokens } from "./events";
 import { configuredBrains, runModel } from "./llm-brain";
@@ -42,7 +44,16 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
   const pending = state.pending;
   state.pending = undefined;
 
-  if (wish.yes && pending) {
+  // Something that was fine when it was added may not be fine now: "I am allergic to peanuts" can come after the bhel puri.
+  const removed = await removeUnsafe(toolbox);
+  if (removed) say(wish.hinglish ? `Maine cart se hata diya: ${removed}. ` : `I took ${removed} out of your cart. `);
+  const uncheckable = untrackedAllergens(wish.avoid);
+  if (uncheckable.length > 0) say(`${untrackedWarning(uncheckable)} `);
+  const opening = reply.length; // what code has said so far, before any brain
+
+  if (removed && !asksForMore(wish)) {
+    say(wish.hinglish ? "Iski jagah kya chahiye?" : "What would you like instead?");
+  } else if (wish.yes && pending) {
     await confirmOrder(toolbox, pending.confirmation_id, wish, say);
   } else if (wish.no && pending) {
     say(wish.hinglish ? "Theek hai, order nahi kiya. Cart waise hi hai, kya badlein?" : "No problem, nothing was ordered. Your cart is still here. What should I change?");
@@ -59,7 +70,7 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
     say(question.text);
     emit({ type: "options", options: question.options });
   } else {
-    ({ brain, tokens } = await think(user, choice, wish, toolbox, history, say, () => reply));
+    ({ brain, tokens } = await think(user, choice, wish, toolbox, history, say, () => reply.slice(opening)));
     if (toolbox.cartChanged && !toolbox.previewed && toolbox.context.cart.items.length > 0) {
       await toolbox.run("preview_order"); // the preview is a rule, not a model's good habit
     }
@@ -68,7 +79,7 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
     if (!toolbox.sawOrder && /\b(order (is|has been|was)|i('ve| have)) (now )?(placed|confirmed)\b/i.test(reply)) {
       say(" To be clear, nothing is ordered until you say yes to the preview.");
     }
-    if (!reply.trim()) say(toolbox.previewed ? "Here is your preview. Shall I place it?" : "Sorry, I didn't catch that. What would you like to eat?");
+    if (!reply.slice(opening).trim()) say(toolbox.previewed ? "Here is your preview. Shall I place it?" : "Sorry, I didn't catch that. What would you like to eat?");
   }
 
   // The user can only agree to replace a cart in the message right after being asked.
@@ -77,6 +88,19 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
   await saveConversation(user.id, history, state);
   emit({ type: "done", brain, ms: Date.now() - started, toolCalls: toolbox.toolCalls, tokens });
 }
+
+/** Takes out every dish the user added that breaks their profile or a limit said in this chat. Returns what and why. */
+async function removeUnsafe(toolbox: Toolbox): Promise<string> {
+  const { cart, user, state } = toolbox.context;
+  const eater = chatEater(user, state);
+  const unsafe = cart.items.filter((item) => !item.added_by && safetyProblems(item, eater).length > 0); // friends in a group order choose for themselves
+  for (const item of unsafe) await toolbox.run("update_cart_item", { dish_id: item.dish_id, quantity: 0 });
+  return unsafe.map((item) => `${item.name} (${safetyProblems(item, eater).join(" and ")})`).join(", ");
+}
+
+/** "I am allergic to peanuts, add a masala dosa": the second half still needs an answer. */
+const asksForMore = (wish: Wish) =>
+  Boolean(wish.cuisine || wish.meal || wish.restaurant) || ["find", "track", "cancel", "may_cancel", "keep_order", "rate", "usual"].includes(wish.action ?? "");
 
 /** The user said yes to a preview. This is the only call to place_order in the app. */
 async function confirmOrder(toolbox: Toolbox, confirmation_id: string, wish: Wish, say: (text: string) => void) {
@@ -126,7 +150,7 @@ async function think(
 /** "No peanuts" said once holds for the whole chat. */
 function rememberLimits(state: ChatState, wish: Wish) {
   state.avoid = [...new Set([...state.avoid, ...wish.avoid])];
-  state.vegOnly ||= wish.vegOnly;
+  state.vegOnly = wish.vegOnly || (state.vegOnly && !wish.notVeg); // the profile's own diet always stays
   state.jainOnly ||= wish.jainOnly;
 
   // "A dessert under ₹150" is still under ₹150 when the user answers "yes" to a suggestion.

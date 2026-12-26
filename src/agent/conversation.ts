@@ -1,4 +1,6 @@
 /** Genie's memory of one chat. It is stored on the server, so a browser can't forge a pending order. */
+import type { Eater } from "@/commerce/guardrails";
+import type { User } from "@/commerce/users";
 import { query } from "@/db";
 
 export interface Turn { role: "user" | "assistant"; text: string }
@@ -17,11 +19,17 @@ export interface ChatState {
   /** Price and time limits of the request being worked on. They outlive a "yes", and end with a new request. */
   maxTotal?: number;
   maxEta?: number;
-  /** Limits stated in this chat, on top of the profile. They only ever get stricter. */
+  /** Limits stated in this chat, on top of the profile. An allergen stays for the whole chat. */
   avoid: string[];
   vegOnly?: boolean;
   jainOnly?: boolean;
 }
+
+/** Who the food must be safe for: the profile, plus the limits said in this chat. */
+export const chatEater = (user: User, state: ChatState): Eater => ({
+  diet: state.jainOnly ? "jain" : state.vegOnly && user.diet !== "jain" ? "veg" : user.diet,
+  allergens: [...user.allergens, ...state.avoid],
+});
 
 const KEEP_TURNS = 40;
 

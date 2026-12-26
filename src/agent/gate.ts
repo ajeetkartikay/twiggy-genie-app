@@ -8,7 +8,7 @@ import type { CartView } from "@/commerce/cart";
 import { getDish } from "@/commerce/catalog";
 import { safetyProblems } from "@/commerce/guardrails";
 import type { User } from "@/commerce/users";
-import type { ChatState } from "./conversation";
+import { chatEater, type ChatState } from "./conversation";
 import type { Wish } from "./understand";
 
 export interface GateContext {
@@ -36,7 +36,7 @@ export async function gate(name: string, args: Args, ctx: GateContext): Promise<
       return no("Only the user can place an order, by answering yes to the preview.");
 
     case "cancel_order":
-      return wish.action === "cancel" ? { allow: true, args } : no("The user did not ask to cancel. Ask them first.");
+      return wish.action === "cancel" ? { allow: true, args } : no("The user did not ask to cancel. If they want to, they can say 'cancel my order'.");
 
     case "rate_order":
       return wish.action === "rate" ? { allow: true, args } : no("The user did not give a rating. Ask them for one to five stars.");
@@ -57,8 +57,7 @@ export async function gate(name: string, args: Args, ctx: GateContext): Promise<
 
     case "add_to_cart": {
       const dish = await getDish(String(args.dish_id));
-      const diet = state.jainOnly ? "jain" : state.vegOnly && ctx.user.diet !== "jain" ? "veg" : ctx.user.diet;
-      const problems = safetyProblems(dish, { diet, allergens: [...ctx.user.allergens, ...state.avoid] });
+      const problems = safetyProblems(dish, chatEater(ctx.user, state));
       if (problems.length > 0) return no(`${dish.name} ${problems.join(" and ")}, which the user ruled out. Pick another dish.`);
 
       if (args.replace_cart && !ctx.mayReplaceCart && ctx.cart.items.length > 0) {

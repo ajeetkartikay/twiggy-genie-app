@@ -39,6 +39,7 @@ export function normaliseAllergens(input: string[]): string[] {
     if (!word || word === "none") continue;
     // "nuts" alone is ambiguous, so the safe reading is both kinds.
     if (word === "nut" || word === "nuts") { found.add("peanut").add("tree_nut"); continue; }
+    if (word === "seafood" || word === "sea food") { found.add("shellfish").add("fish"); continue; }
     const singular = word.replace(/s$/, "");
     const match = Object.entries(ALLERGEN_WORDS).find(([, words]) => words.includes(word) || words.includes(singular));
     found.add(match ? match[0] : word.replace(/ /g, "_"));
@@ -49,6 +50,9 @@ export function normaliseAllergens(input: string[]): string[] {
 /** Allergens the dataset has no column for. We cannot check these, so we say so. */
 export const untrackedAllergens = (allergens: string[]) =>
   allergens.filter((name) => !(ALLERGENS as readonly string[]).includes(name));
+
+export const untrackedWarning = (names: string[]) =>
+  `Restaurants don't label ${names.join(", ").replaceAll("_", " ")}, so please check with the kitchen.`;
 
 export function dietAllows(diet: Diet, dish: DishFacts): boolean {
   switch (diet) {
@@ -64,6 +68,10 @@ export function safetyProblems(dish: DishFacts, eater: Eater): string[] {
   const problems = dish.allergens
     .filter((allergen) => eater.allergens.includes(allergen))
     .map((allergen) => `contains ${allergen.replace("_", " ")}`);
+  // The dataset doesn't label fish, but "Fish Curry" says it in the name.
+  for (const name of untrackedAllergens(eater.allergens)) {
+    if (dish.name.toLowerCase().includes(name.replace(/s$/, "").replaceAll("_", " "))) problems.push(`contains ${name.replaceAll("_", " ")}`);
+  }
   if (!dietAllows(eater.diet, dish)) {
     problems.push(eater.diet === "jain" ? "is not Jain-friendly" : `does not fit a ${eater.diet} diet`);
   }

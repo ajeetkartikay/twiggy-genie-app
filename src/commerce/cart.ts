@@ -6,7 +6,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { query, transaction, type Query, type Row } from "@/db";
 import { getDish, getRestaurant, safeAlternatives } from "./catalog";
 import { TwiggyError } from "./errors";
-import { assertSafe, HIGH_VALUE_LIMIT, untrackedAllergens, type Eater } from "./guardrails";
+import { assertSafe, HIGH_VALUE_LIMIT, untrackedAllergens, untrackedWarning, type Eater } from "./guardrails";
 import { travelMinutes } from "./places";
 import type { User } from "./users";
 
@@ -59,7 +59,7 @@ export function cartWarnings(user: User, total: number): string[] {
   if (user.budget && total > user.budget) warnings.push(`₹${total} is over your usual budget of ₹${user.budget}.`);
   if (total > HIGH_VALUE_LIMIT) warnings.push(`This is above ₹${HIGH_VALUE_LIMIT}, so you will be asked to confirm twice.`);
   const unknown = untrackedAllergens(user.allergens);
-  if (unknown.length > 0) warnings.push(`Restaurants don't label ${unknown.join(", ")}, so please check with the kitchen.`);
+  if (unknown.length > 0) warnings.push(untrackedWarning(unknown));
   return warnings;
 }
 

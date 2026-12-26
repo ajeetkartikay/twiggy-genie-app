@@ -4,6 +4,7 @@
  */
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { viewCart, type CartView } from "@/commerce/cart";
+import { untrackedAllergens, untrackedWarning } from "@/commerce/guardrails";
 import type { User } from "@/commerce/users";
 import { createTwiggyServer } from "@/mcp/server";
 import type { Emit } from "./events";
@@ -67,12 +68,23 @@ export class Toolbox {
     if (ok && (name === "add_to_cart" || name === "update_cart_item" || name === "set_delivery_note")) this.updateCart(data);
     if (ok && name === "preview_order") {
       this.previewed = true;
+      data.warnings = [...data.warnings, ...this.chatWarnings(data.total)];
       this.context.state.pending = { confirmation_id: data.confirmation_id, stage: 1 };
       this.emit({ type: "preview", preview: data, stage: 1 });
     }
     if (ok && (name === "track_order" || name === "cancel_order" || name === "place_order" || name === "rate_order")) { this.sawOrder = true; this.emit({ type: "order", order: data }); }
     if (data.error?.code === "different_restaurant") this.replaceBlocked = true;
     return { ok, data };
+  }
+
+  /** What the MCP server can't know, because it was only said in this chat. */
+  private chatWarnings(total: number): string[] {
+    const { user, state } = this.context;
+    const unknown = untrackedAllergens(state.avoid).filter((name) => !user.allergens.includes(name));
+    return [
+      ...(unknown.length > 0 ? [untrackedWarning(unknown)] : []),
+      ...(state.maxTotal && total > state.maxTotal ? [`₹${total} is over the ₹${state.maxTotal} you asked for.`] : []),
+    ];
   }
 
   async refreshCart() {
