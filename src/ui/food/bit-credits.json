@@ -1,0 +1,80 @@
+[
+  {
+    "bit": "anise",
+    "name": "Star anise",
+    "author": "Karyna Panchenko",
+    "source": "https://images.unsplash.com/photo-1642255516075-6a9194060864"
+  },
+  {
+    "bit": "cardamom",
+    "name": "Cardamom",
+    "author": "Karyna Panchenko",
+    "source": "https://images.unsplash.com/photo-1642255486695-a52c59347cfa"
+  },
+  {
+    "bit": "chilli",
+    "name": "Chilli",
+    "author": "Curated Lifestyle",
+    "source": "https://images.unsplash.com/photo-1583119022894-919a68a3d0e3"
+  },
+  {
+    "bit": "driedchilli",
+    "name": "Dried chilli",
+    "author": "Mockup Graphics",
+    "source": "https://images.unsplash.com/photo-1585849835068-7455c83ee8b4"
+  },
+  {
+    "bit": "cinnamon",
+    "name": "Cinnamon",
+    "author": "K8",
+    "source": "https://images.unsplash.com/photo-1601379760622-0d2e7ad24c11"
+  },
+  {
+    "bit": "coriander",
+    "name": "Coriander",
+    "author": "usama firdous",
+    "source": "https://images.unsplash.com/photo-1709482107035-9ac8a2fb2ac9"
+  },
+  {
+    "bit": "leaf",
+    "name": "Leaf",
+    "author": "Kwang Javier",
+    "source": "https://images.unsplash.com/photo-1591495746097-8a92864d5c1f"
+  },
+  {
+    "bit": "curryleaf",
+    "name": "Curry leaf",
+    "author": "Avinash Kumar",
+    "source": "https://images.unsplash.com/photo-1605954504017-d4b915908c9f"
+  },
+  {
+    "bit": "lemon",
+    "name": "Lemon",
+    "author": "Eve Maier",
+    "source": "https://images.unsplash.com/photo-1623445535601-217ed68fe0d2"
+  },
+  {
+    "bit": "tomato",
+    "name": "Tomato",
+    "author": "Mockup Graphics",
+    "source": "https://images.unsplash.com/photo-1615486171815-2611a6e3cd02"
+  },
+  {
+    "bit": "onion",
+    "name": "Onion",
+    "author": "K8",
+    "source": "https://images.unsplash.com/photo-1585849834908-3481231155e8"
+  },
+  {
+    "bit": "pistachio",
+    "name": "Pistachio",
+    "author": "Tamanna Rumee",
+    "source": "https://images.unsplash.com/photo-1772986754234-c99cfa0fff40"
+  },
+  {
+    "bit": "chocolate",
+    "name": "Chocolate",
+    "author": "Mockup Graphics",
+    "source": "https://images.unsplash.com/photo-1587132164684-cfd0b8214d8e"
+  }
+]

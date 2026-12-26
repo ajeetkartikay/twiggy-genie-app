@@ -5,6 +5,7 @@ const Icon = ({ children, size = 20 }: { children: React.ReactNode; size?: numbe
   </svg>
 );
 export const Mic = () => <Icon><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></Icon>;
+export const Keyboard = () => <Icon><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M7 10h.01M11 10h.01M15 10h.01M8 14h8" /></Icon>;
 export const Send = () => <Icon><path d="M12 19V5M6 11l6-6 6 6" /></Icon>;
 export const Speaker = ({ on }: { on: boolean }) => (
   <Icon><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z" />{on ? <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /> : <path d="M16 9.5l5 5M21 9.5l-5 5" />}</Icon>

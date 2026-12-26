@@ -185,7 +185,7 @@ function readQuantity(text: string): number | undefined {
 
 function readAction(text: string, quantity: number | undefined, dishWords: string[]): Wish["action"] {
   if (/\b(track|where('s| is) my|order status|status of|how long|kahan (hai|pahuncha|tak)|kitni der)\b/.test(text)) return "track";
-  if (/\brate (it|that|this|my|the)\b/.test(text)) return "rate";
+  if (/\brate (it|that|this|my|the)\b/.test(text) || /^(?:(?:it was|i(?:'d| would)? give it|give it)(?: a)? )?(?:one|two|three|four|five|[1-5]) (?:stars?|out of (?:5|five))[.!]?$/.test(text.trim())) return "rate";
   if (/\bcancel\b/.test(text)) return "cancel";
   if (/\b(clear|empty)\b.*\bcart\b|\bstart over\b/.test(text)) return "clear";
   if (/\b(usual|same as last|last order|phir se wahi|hamesha wala)\b/.test(text)) return "usual";

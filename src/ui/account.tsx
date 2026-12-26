@@ -171,16 +171,17 @@ export function LoginSheet({ onDone, onClose, onSwitch }: Props) {
 }
 
 /** Three invented people, so a visitor can see the safety rules change with the person. */
-const PEOPLE = [
+export const PEOPLE = [
   { name: "Kabir", about: "Eats everything. Lives in Bandra West, Mumbai.", body: { city: "Mumbai", neighbourhood: "Bandra West", address: "Flat 12, Hill Road", diet: "nonveg", allergens: [], budget: 800 } },
   { name: "Meera", about: "Vegetarian with a peanut allergy. Lives in Koramangala, Bengaluru.", body: { city: "Bengaluru", neighbourhood: "Koramangala", address: "No. 7, 5th Block", diet: "veg", allergens: ["peanuts"], budget: 500 } },
   { name: "Asha", about: "Jain, so no onion, garlic or root vegetables. Lives in Kothrud, Pune.", body: { city: "Pune", neighbourhood: "Kothrud", address: "A-4, Paud Road", diet: "jain", allergens: [], budget: 600 } },
 ];
 
+export const startDemo = async ({ name, body }: (typeof PEOPLE)[number]) => (await api<{ user: User }>("/api/auth/guest", { body: { name, ...body } })).user;
+
 export function DemoSheet({ onDone, onClose, onSwitch }: Props) {
   const { problem, saving, run } = useSubmit();
-  const start = ({ name, body }: (typeof PEOPLE)[number]) =>
-    run(async () => onDone((await api<{ user: User }>("/api/auth/guest", { body: { name, ...body } })).user)).catch(() => undefined);
+  const start = (person: (typeof PEOPLE)[number]) => run(async () => onDone(await startDemo(person))).catch(() => undefined);
   return (
     <Sheet title="Try the demo" onClose={onClose}>
       <p>Pick who is ordering. Everything works like a real account, and nothing asks for your details.</p>

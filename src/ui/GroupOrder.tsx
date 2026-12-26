@@ -7,7 +7,10 @@ import { api, rupees } from "./api";
 import { VegMark } from "./icons";
 import { DishPhoto } from "./food/DishPhoto";
 import { useSky } from "./sky";
-import { Table } from "./Table";
+import { photoFor } from "./food/photos";
+import { Backdrop } from "./stage/Backdrop";
+import { lookFor } from "./stage/looks";
+import { Stage3D } from "./stage/Stage3D";
 
 interface MenuDish { id: string; name: string; price: number; veg_type: "veg" | "egg" | "nonveg"; jain_friendly: boolean; allergens: string[]; spice_level: number; rating: number }
 interface Group { host: string; city: string; cart: { items: CartItem[]; total: number; restaurant: { id: string; name: string; cuisine: string } | null }; menu: MenuDish[] }
@@ -38,14 +41,17 @@ export function GroupOrder({ code }: { code: string }) {
     }
   };
 
-  const dishes = useMemo(() => (group?.cart.items ?? []).map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity })), [group]);
+  const dishes = useMemo(() => (group?.cart.items ?? []).map((i) => ({ key: i.dish_id + i.added_by, name: i.name, hot: photoFor(i.name)?.hot ?? false })), [group]);
   const safe = group?.menu.filter((dish) => dietAllows(diet, dish) && !dish.allergens.some((a) => allergens.includes(a))) ?? [];
+
+  const palette = dishes.length ? lookFor(dishes[dishes.length - 1].name).palette : "saffron";
 
   if (problem) return <main className="group"><h1>{problem}</h1><p><a className="button" href="/">Start your own order</a></p></main>;
   if (!group) return <main className="group" aria-busy="true" />;
   return (
-    <main className="group">
-      <div className="group-plate"><Table dishes={dishes} /></div>
+    <main className="group" data-palette={palette}>
+      <Backdrop palette={palette} road={false} />
+      <div className="group-plate"><Stage3D scene={{ wide: true, vessel: "plate", dishes }} label="The dishes so far" /></div>
       <div className="group-body">
         <h1>Add your dish to {group.host === "Guest" ? "the" : `${group.host}'s`} order</h1>
         {group.cart.restaurant ? <p className="hello-note">From {group.cart.restaurant.name}. {rupees(group.cart.total)} so far, and the host pays.</p> : <p className="hello-note">The host hasn&apos;t picked a restaurant yet. This page updates by itself.</p>}

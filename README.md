@@ -6,19 +6,25 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 - **MCP endpoint:** `https://twiggy-genie-hazel-mu.vercel.app/mcp`
 - **How it works and why:** [Architecture](#architecture), and in depth in [ARCHITECTURE.md](ARCHITECTURE.md)
 
-![The homepage: say what you feel like eating](docs/screenshots/home.jpg)
+![The homepage: a masala dosa has just fallen onto a painted plate, in front of its name in giant letters](docs/screenshots/home.jpg)
 
 ## Try it
 
 1. **Create your account.** Name, email and password, then your door on a map (**Use my current location** finds it), then what you eat and must avoid. Or choose **Try the demo** to order as one of three invented people, without giving any details.
 2. Say what you want, such as "chicken biryani for two". Or open **Browse** and pick from a menu yourself.
 3. Check the preview, add a note for the rider if you like, and say yes.
-4. Watch the rider come down real streets to your door. A delivery takes a little over two minutes here.
+4. Watch your own dish being cooked, packed and driven to you. **Live map** shows the rider on real streets. A delivery takes a little over two minutes here.
 5. When it arrives, rate the food and the delivery. One tap orders the same thing again, and other diners see your review on the restaurant's page.
 
 **What is real and what is not.** The map, the streets and the route are real. The restaurants come from the hackathon dataset, and the rider is simulated: Twiggy has no riders, takes no payment and delivers no food. The dish photos are real photographs of that kind of dish, not of those kitchens' cooking.
 
+**Or do all of it by voice.** Press the microphone once and choose **Voice chat**. Genie listens, answers out loud and listens again, from "biryani for two" to "yes" to "five stars", with nothing to press. It reads the dishes, the restaurant, the total and the time before it asks for your yes. Say "show map", "repeat that" or "bye". **Type and talk** takes one spoken message at a time.
+
 ## Screenshots
+
+| While it cooks | On its way |
+| --- | --- |
+| ![The ordered dish simmering in a copper pan, with the word Cooking behind it](docs/screenshots/cooking.jpg) | ![The same dish in an open delivery box, moving along a dashed road](docs/screenshots/on-the-way.jpg) |
 
 | Every order starts with a preview | A restaurant's hidden instruction, blocked |
 | --- | --- |
@@ -38,7 +44,7 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 | ![Kitchens near the user, with cuisines, filters and favourites](docs/screenshots/browse.jpg) | ![Stars for the food and the delivery, quick tags, a comment, and Order this again](docs/screenshots/review.jpg) |
 | Menus mark what is safe for you, and why a dish is not. | Reviews appear on the restaurant's page for other diners. |
 
-All 46 dishes on the menus have a photograph. The photographers are listed at [/credits](https://twiggy-genie-hazel-mu.vercel.app/credits).
+All 46 dishes on the menus are real photographs, cut out and given depth so that they can fall, bounce and turn in 3D. The photographers are listed at [/credits](https://twiggy-genie-hazel-mu.vercel.app/credits).
 
 ## Architecture
 
@@ -150,10 +156,10 @@ A refused call has `isError: true` and a JSON body: `{"error":{"code":"allergen_
 | M5 Guardrails | In code, on every write. See the table in ARCHITECTURE.md |
 | M6 Evals | All 40 intents, below |
 | G1, G2, G3 | Streaming with a readable tool trace, "my usual", live tracking pushed over SSE, with the rider on a real street map |
-| Bonus | Voice in and out, Hinglish, group orders by link, suggestions from the time of day and the weather |
+| Bonus | Hands-free voice chat, 3D food, a live delivery scene, Hinglish, group orders by link, suggestions from the time of day and the weather |
 | Also | Browse and menus with filters, favourites, delivery notes, ratings and reviews, order again |
 
-Voice needs Chrome, Edge or Safari.
+Voice needs a browser with speech recognition: Chrome and Edge work best. The browser's own engine turns speech into text, which in Chrome means Google's servers, and no audio passes through ours. On a device without 3D graphics, the food is shown as a flat cut-out.
 
 ## Evals
 
@@ -208,7 +214,7 @@ Map tiles come from [OpenFreeMap](https://openfreemap.org), drawn with MapLibre.
 
 ## Photos
 
-The dish photos are from [Unsplash](https://unsplash.com/license), cropped to the plate. `src/ui/food/credits.json` names the photographer and the source of each one, and [/credits](https://twiggy-genie-hazel-mu.vercel.app/credits) shows them. A test fails if a dish in the dataset has no photo.
+The dish photos are from [Unsplash](https://unsplash.com/license), cut out from their background. `src/ui/food/credits.json` and `bit-credits.json` name the photographer and the source of each one, and [/credits](https://twiggy-genie-hazel-mu.vercel.app/credits) shows them. A test fails if a dish in the dataset has no photo or no 3D shape.
 
 ## How AI was used
 

@@ -28,7 +28,7 @@ flowchart LR
 | `src/auth` | Passwords, tokens, rate limits. |
 | `src/db` | `schema.sql` and a small query helper. |
 | `src/app` | Routes. Thin: read the request, call the core, answer. |
-| `src/ui` | The web app. `Table.tsx` sets the photo plates, `food/photos.ts` finds the photo of a dish, `Explore.tsx` is browsing and menus, and `OrderCard.tsx` is everything after the order: tracking, rating, order again. `map/` holds the live map and the address map, and `account.tsx` the sign-up, demo and profile. |
+| `src/ui` | The web app. `stage/` is the 3D food, `OrderStory.tsx` the delivery scene, `useVoice.ts` and `voice.ts` the voice chat, `Explore.tsx` is browsing and menus, and `OrderCard.tsx` is everything after the order: tracking, rating, order again. `map/` holds the live map and the address map, and `account.tsx` the sign-up, demo and profile. |
 | `evals`, `tests` | Intent evals, MCP ordering tasks, unit and flow tests. |
 
 ## The confirmation id
@@ -134,6 +134,20 @@ Every query about a cart or an order filters by the user id from the token. No t
 - With real riders, only that one function would change: it would read the rider's last GPS position instead of the clock.
 - The browser asks for the user's location only when they press the button. The pin decides the city and the area, and a pin more than 30 km from every known area is refused by the server.
 
+## How the food became 3D
+
+There are no 3D model files. Each dish on the stage starts as one photograph.
+
+1. **Before release, on a laptop.** A segmentation model cuts the food out of the photo, and a depth model estimates how far each point is from the camera. The food is then divided into pieces: each idli is one, and a biryani is about twenty handfuls. This gives two small files per dish in `public/food3d`: the colour cut-out, and a "shape" image whose red is the height and whose green is the piece number.
+2. **In the browser.** `stage/relief.ts` turns those two images into solid meshes, a few milliseconds at a time, so that a running animation stays smooth. The plate, the copper pan and the box are drawn in code (`stage/crockery.ts`).
+3. **On stage.** `stage/motion.ts` gives every piece a fall, bounces and a way out as plain functions of time. `stage/FoodStage.ts` decides what is on stage, and the plate gives a little under each landing. The next dish is prepared while the current one is shown.
+
+The canvas lies behind the page. A page element, the slot, says where the plate belongs, so the layout stays ordinary CSS. The stage draws fewer pixels on a slow device, stops when the tab is hidden, and stands still for people who ask for less motion.
+
+## Voice chat
+
+`useVoice.ts` is a loop: listen, think, speak, listen again. The microphone is off while Genie speaks, so it never answers itself. `voice.ts` holds the rules, without any browser parts, so they are tested: which words steer the app ("show map", "bye"), and how a preview is read out. The dishes, the restaurant, the total and the time are spoken before the question, because a person who isn't looking must know what they agree to. The spoken yes then goes through the same confirmation as a typed one.
+
 ## Choices and their cost
 
 | Choice | Why | Cost |
@@ -144,7 +158,8 @@ Every query about a cart or an order filters by the user id from the token. No t
 | Stateless MCP over HTTP | Works on serverless, serves old and new protocol versions | No server-initiated messages |
 | Genie calls the MCP server in memory | Same tools and rules, no network hop | The HTTP layer is tested by `evals/mcp-tasks.ts` instead |
 | Order and cart streams poll the database | No extra service | A check every 1.5 to 2.5 seconds per open page |
-| One photo per kind of dish | Real food, and no 3D library to load. The next plate's photo is fetched early, so plates change without a gap | Two kitchens' masala dosas look the same |
+| 3D food made from photos | Real food that falls and turns, at about 60 KB a dish instead of a heavy 3D model | It is a relief: the underside is flat. three.js adds about 150 KB, loaded after the page |
+| The browser's own speech engines | No key, no bill, no audio on our server | Voices and accuracy differ by browser, and Firefox can't listen |
 | Free public map and route servers | No key, no account, no bill | No uptime promise, so both have a fallback |
 
 ## Known limits

@@ -1,16 +1,16 @@
 "use client";
-/** The page takes its colour from the time of day in India. */
+/** Day or night. The food picks the colour of the page, and this picks how bright it is. */
 import { useEffect, useState } from "react";
 
-export const SKIES = ["morning", "afternoon", "evening", "night"] as const;
-export type SkyName = (typeof SKIES)[number];
+export type SkyName = "day" | "night";
 
 export function useSky(): [SkyName, () => void] {
-  const [sky, setSky] = useState<SkyName>("afternoon");
-  useEffect(() => {
-    const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()));
-    setSky(hour >= 5 && hour < 11 ? "morning" : hour >= 11 && hour < 16 ? "afternoon" : hour >= 16 && hour < 20 ? "evening" : "night");
-  }, []);
+  const [sky, setSky] = useState<SkyName>("day");
+  useEffect(() => { if (localStorage.getItem("sky") === "night") setSky("night"); }, []);
   useEffect(() => { document.documentElement.dataset.sky = sky; }, [sky]);
-  return [sky, () => setSky((now) => SKIES[(SKIES.indexOf(now) + 1) % SKIES.length])];
+  return [sky, () => setSky((now) => {
+    const next = now === "day" ? "night" : "day";
+    localStorage.setItem("sky", next);
+    return next;
+  })];
 }

@@ -1,24 +1,31 @@
 "use client";
-/** The whole ordering screen: conversation on one side, the plate on the other. */
+/** The whole ordering screen: the food in the middle, and the conversation beside it once it starts. */
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/events";
 import type { CartView } from "@/commerce/cart";
-import type { PastOrder, TrackedOrder } from "@/commerce/orders";
+import type { PastOrder, Preview, TrackedOrder } from "@/commerce/orders";
 import type { User } from "@/commerce/users";
 import { api, rupees, streamGenie } from "./api";
-import { DemoSheet, LoginSheet, ProfileSheet, SignUpSheet, type AccountSheet } from "./account";
+import { DemoSheet, LoginSheet, PEOPLE, ProfileSheet, SignUpSheet, startDemo, type AccountSheet } from "./account";
 import { CartPanel } from "./CartPanel";
 import { ConnectSheet } from "./ConnectSheet";
 import { Conversation } from "./Conversation";
 import { Explore } from "./Explore";
 import { Mic, Person, Plug, Search, Send, Speaker } from "./icons";
+import { photoFor } from "./food/photos";
 import { OrderCard } from "./OrderCard";
+import { OrderStory, STORY, storyWord } from "./OrderStory";
 import { useSky } from "./sky";
-import { Table, type TableDish } from "./Table";
+import { Backdrop, BigWord, Sticker, useTurns } from "./stage/Backdrop";
+import type { Scene, StageDish } from "./stage/FoodStage";
+import { lookFor, plain, type BitName, type PaletteName } from "./stage/looks";
+import { Stage3D } from "./stage/Stage3D";
 import type { Entry, GenieEntry } from "./types";
 import { useVoice } from "./useVoice";
+import { asStars, readCommand, spoken } from "./voice";
+import { TalkChoice, VoiceBar } from "./VoiceChat";
 
 const LiveMap = dynamic(() => import("./map/LiveMap"), { ssr: false });
 
@@ -54,20 +61,23 @@ export function Genie() {
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<AccountSheet | "profile" | "connect" | "explore" | null>(null);
   const [putAway, setPutAway] = useState(false); // the finished order's card, once the talk moves on
-  const [view, setView] = useState<"food" | "map" | null>(null); // null means: whatever fits the moment
+  const [view, setView] = useState<"story" | "map" | "chat">("story"); // what a running delivery shows
+  const [watched, setWatched] = useState<string | null>(null); // the order whose delivery was seen here
+  const [choosing, setChoosing] = useState(false); // how to talk
   const [mapWorks, setMapWorks] = useState(true);
-  const [example, setExample] = useState(0);
   const [sky, nextSky] = useSky();
   const waiting = useRef(""); // a message typed before signing in
   const latestOrder = useRef(order);
   latestOrder.current = order;
   const bottom = useRef<HTMLDivElement>(null);
-  const input = useRef<HTMLTextAreaElement>(null);
 
-  const voice = useVoice((text, final) => {
-    setDraft(text);
-    if (final) void send(text);
-  });
+  const hear = useRef<(text: string) => void>(() => undefined);
+  const voice = useVoice({ onHeard: (text) => hear.current(text), onWords: setDraft });
+  const talker = useRef(voice);
+  talker.current = voice;
+  const lastSpoken = useRef("");
+  const wantsStars = useRef(false); // Genie just asked for a rating out loud
+  const say = useCallback((text: string) => { lastSpoken.current = text; talker.current.speak(text); }, []);
 
   // --- talking to Genie ----------------------------------------------------
 
@@ -82,31 +92,34 @@ export function Genie() {
     setDraft("");
     setBusy(true);
     if (!isMoving(latestOrder.current)) setPutAway(true);
+    if (!talker.current.chat) setView("chat"); // someone who types wants to see the answer
     setEntries((all) => [...all, { id: newId(), role: "user", text: message }, { id, role: "genie", text: "", steps: [], done: false }]);
 
     let reply = "";
+    let shown: { preview?: Preview; options?: string[]; placed?: boolean } = {};
     const onEvent = (event: GenieEvent) => {
       switch (event.type) {
         case "tool": return update((e) => ({ steps: [...e.steps, { id: event.id, label: event.label }] }));
         case "tool_done": return update((e) => ({ steps: e.steps.map((s) => (s.id === event.id ? { ...s, ok: event.ok, summary: event.summary, ms: event.ms, shielded: event.shielded } : s)) }));
         case "text": reply += event.delta; return update((e) => ({ text: e.text + event.delta }));
-        case "options": return update(() => ({ options: event.options }));
+        case "options": shown.options = event.options; return update(() => ({ options: event.options }));
         case "cart": return setCart(event.cart);
-        case "preview": return update(() => ({ preview: event.preview, stage: event.stage }));
-        case "order": setOrder(event.order); setPutAway(false); return update(() => ({ order: event.order }));
+        case "preview": shown.preview = event.preview; return update(() => ({ preview: event.preview, stage: event.stage }));
+        case "order": shown = { placed: true }; setOrder(event.order); setPutAway(false); setView("story"); return update(() => ({ order: event.order }));
         case "done": return update((e) => ({ done: true, brain: event.brain, ms: event.ms, ...(/above ₹2,000|₹2,000 se zyada/.test(e.text) && { stage: 2 as const }) }));
-        case "error": return update(() => ({ done: true, failed: true, text: event.message }));
+        case "error": reply = event.message; return update(() => ({ done: true, failed: true, text: event.message }));
       }
     };
     try {
       await streamGenie(message, onEvent);
     } catch (error) {
-      update(() => ({ failed: true, text: (error as Error).message }));
+      reply = (error as Error).message;
+      update(() => ({ failed: true, text: reply }));
     }
     update(() => ({ done: true }));
     setBusy(false);
-    if (voice.speaks) voice.speak(reply);
-  }, [busy, user, voice]);
+    if (talker.current.speaks) say(spoken(reply, shown.preview, shown.options, shown.placed));
+  }, [busy, user, say]);
 
   // --- loading what is already there ---------------------------------------
 
@@ -161,40 +174,55 @@ export function Genie() {
     lastStatus.current = order?.status;
     if (!order || !before || before === order.status) return;
     const news = order.status === "OUT_FOR_DELIVERY" ? `Your food just left ${order.restaurant.name}.` : order.status === "DELIVERED" ? "Your food is here. Enjoy!" : null;
-    if (!news) return;
-    setEntries((all) => [...all, { id: newId(), role: "genie", text: news, steps: [], done: true }]);
-    if (voice.speaks) voice.speak(news);
-  }, [order, voice]);
+    if (news) setEntries((all) => [...all, { id: newId(), role: "genie", text: news, steps: [], done: true }]);
+    const { speaks, chat, state } = talker.current;
+    const aloud = news ?? (chat && order.status === "PREPARING" ? `${order.restaurant.name} is cooking your ${order.items[0].name} now.` : null);
+    if (!aloud || !speaks || state === "thinking" || draftNow.current) return; // never talk over someone
+    wantsStars.current = chat && order.status === "DELIVERED";
+    say(wantsStars.current ? `${aloud} How many stars would you give it, from one to five?` : aloud);
+  }, [order, say]);
+  const draftNow = useRef(draft);
+  draftNow.current = draft;
 
   // --- small things ----------------------------------------------------------
 
-  const showOrder = Boolean(order && cart.items.length === 0 && !putAway);
-  const landing = ready && entries.length === 0 && !showOrder;
-  useEffect(() => {
-    if (!landing) return;
-    const timer = setInterval(() => setExample((n) => n + 1), 5200);
-    return () => clearInterval(timer);
-  }, [landing]);
+  const orderIsUp = Boolean(order && cart.items.length === 0 && !putAway);
+  const trackable = Boolean(moving && cart.items.length === 0 && mapWorks);
+  useEffect(() => { if (moving && orderId) setWatched(orderId); }, [moving, orderId]);
+  // The delivery fills the screen from the moment it is placed until the food has landed on the plate.
+  const inStory = orderIsUp && order!.status !== "CANCELLED" && (moving || watched === orderId) && view !== "chat";
+  const showMap = inStory && trackable && view === "map";
+  const quiet = ready && entries.length === 0 && !orderIsUp;
+  const landing = quiet && cart.items.length === 0;
 
   const lastEntry = entries[entries.length - 1];
-  useEffect(() => { if (entries.length > 0 || showOrder) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [entries.length, lastEntry, showOrder, order?.status]);
+  useEffect(() => { if (entries.length > 0 || orderIsUp) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [entries.length, lastEntry, orderIsUp, order?.status, inStory]);
 
-  const dishes: TableDish[] = useMemo(() => {
-    if (cart.items.length > 0) return cart.items.map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity }));
-    if (order && order.status !== "CANCELLED") return order.items.map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity }));
-    // One dish at a time: today's ideas for someone we know, or the examples for a visitor. It stops changing once the talk starts.
-    if (!ready || entries.length === 0 && showOrder) return [];
-    const names = user ? (ideas?.suggestions ?? []).map((s) => s.dish) : EXAMPLES.map((e) => e.dish);
-    return names.length ? [{ key: `show-${example}`, name: names[example % names.length], quantity: 1 }] : [];
-  }, [cart.items, order, user, example, ideas, ready, entries.length, showOrder]);
-  const upNext = landing ? (user ? ideas?.suggestions.map((s) => s.dish) : EXAMPLES.map((e) => e.dish))?.at((example + 1) % (user ? ideas?.suggestions.length || 1 : EXAMPLES.length)) : undefined;
-  const showcase = cart.items.length === 0 && !order;
+  // --- what stands on the plate --------------------------------------------------
+
+  const example = useTurns(6200, landing);
+  const storyTurn = useTurns(4600, inStory && !showMap);
+  const showcase = useMemo(() => (user && ideas?.suggestions.length ? ideas.suggestions.map((idea) => idea.dish) : EXAMPLES.map((e) => e.dish)), [user, ideas]);
   const line = EXAMPLES[example % EXAMPLES.length].say;
+  const idea = user ? ideas?.suggestions[example % ideas.suggestions.length] : undefined;
 
-  // The map takes over when the rider leaves, unless the person chose a view.
-  const trackable = Boolean(moving && cart.items.length === 0 && mapWorks);
-  const showMap = trackable && (view ?? (order!.status === "OUT_FOR_DELIVERY" ? "map" : "food")) === "map";
-  useEffect(() => setView(null), [orderId]);
+  const items = cart.items.length > 0 ? cart.items : order && order.status !== "CANCELLED" && !(putAway && !moving && entries.length === 0) ? order.items : [];
+  const current = items.length > 0 ? items[(moving && cart.items.length === 0 ? Math.floor(storyTurn / 2) : items.length - 1) % items.length].name : showcase[example % showcase.length];
+  const cooking = moving && cart.items.length === 0;
+  const scene: Scene = useMemo(() => {
+    const wide = landing || inStory;
+    const dish = (key: string, name: string): StageDish => ({ key, name, hot: photoFor(name)?.hot ?? false });
+    if (items.length === 0) return { wide, vessel: "plate", dishes: [dish("showcase", current)] };
+    if (!cooking) return { wide, vessel: "plate", dishes: items.map((item) => dish(item.dish_id + item.added_by, item.name)) };
+    if (order!.status === "OUT_FOR_DELIVERY") return { wide, vessel: "box", dishes: [dish("box", current)] };
+    if (order!.status === "PREPARING") return { wide, vessel: "pan", dishes: [dish("pan", current)] };
+    const bits = [...new Set(items.flatMap((item) => lookFor(item.name).bits))].slice(0, 7) as BitName[];
+    return { wide, vessel: "pan", dishes: [dish("pan", items[0].name)], raining: bits };
+  }, [items, current, cooking, order, landing, inStory]);
+  const upNext = landing ? showcase[(example + 1) % showcase.length] : undefined;
+
+  const palette: PaletteName = inStory ? STORY[order!.status as keyof typeof STORY].palette : lookFor(current).palette;
+  const word = inStory ? storyWord(order!.status as keyof typeof STORY, current, storyTurn) : lookFor(current).word;
 
   const previewing = !busy && lastEntry?.role === "genie" && lastEntry.preview?.total === cart.total && !lastEntry.order;
 
@@ -208,6 +236,44 @@ export function Genie() {
       setEntries((all) => [...all, { id: newId(), role: "genie", text: (error as Error).message, steps: [], done: true, failed: true }]);
     }
   };
+  const demo = async () => {
+    try { await openAccount(await startDemo(PEOPLE[0])); } catch (error) { say((error as Error).message); return; }
+    if (!waiting.current) say(`You are ${PEOPLE[0].name} now, in Mumbai. What do you feel like eating?`);
+  };
+
+  // --- by voice --------------------------------------------------------------------
+
+  hear.current = (text) => {
+    setDraft("");
+    if (!voice.chat) { void send(text); return; }
+    const mustAnswer = Boolean(lastEntry?.role === "genie" && (lastEntry.preview || lastEntry.stage) && !lastEntry.order);
+    const command = readCommand(text, mustAnswer);
+    if (command === "end") return voice.stopChat("Okay, talk to you later.");
+    if (command === "repeat") return say(lastSpoken.current);
+    if (!user) {
+      if (/\b(demo|yes|haan|sure|ok|okay|try)\b/i.test(text)) return void demo();
+      waiting.current = text;
+      return say("To order, I need to know who is eating. Say demo, and I will set you up as Kabir in Mumbai. Or sign up on the screen.");
+    }
+    if (command === "map" || command === "scene") {
+      if (!trackable) return say("There is no delivery on its way right now.");
+      setView(command === "map" ? "map" : "story");
+      return say(command === "map" ? "Here is the map." : "Here is your food.");
+    }
+    if (command === "again") return order ? void reorder(order) : say("You have not ordered anything yet. What do you feel like eating?");
+    const stars = wantsStars.current;
+    wantsStars.current = false;
+    void send(stars ? asStars(text) : text);
+  };
+  const startVoiceChat = () => {
+    setChoosing(false);
+    const greeting = entries.length > 0 || orderIsUp ? "I'm listening." : `Hi${user && user.name !== "Guest" ? ` ${user.name.split(" ")[0]}` : ""}, I'm Genie. What do you feel like eating?`;
+    lastSpoken.current = greeting;
+    voice.startChat(greeting);
+  };
+  const closeChoice = useCallback(() => setChoosing(false), []);
+  const lastWords = lastEntry?.role === "genie" ? lastEntry.text : "";
+
   const accountSheet = { asking: waiting.current, onSwitch: setSheet, onClose: () => setSheet(null), onDone: (saved: User) => { setSheet(null); void openAccount(saved); } };
   const logout = async () => { await api("/api/auth/logout", { method: "POST" }); location.reload(); };
   const submit = (event: React.FormEvent) => { event.preventDefault(); void send(draft); };
@@ -216,16 +282,18 @@ export function Genie() {
   };
 
   return (
-    <main className={`stage ${landing ? "is-landing" : ""} ${cart.items.length > 0 ? "has-cart" : ""} ${previewing ? "is-previewing" : ""} ${showMap ? "is-tracking" : ""}`}
-      style={{ "--cart-rows": Math.min(cart.items.length, 4) } as React.CSSProperties}
+    <main className={`stage ${landing ? "is-landing" : ""} ${inStory ? "is-story" : ""} ${cart.items.length > 0 ? "has-cart" : ""} ${previewing ? "is-previewing" : ""} ${showMap ? "is-tracking" : ""}`}
+      data-palette={palette} style={{ "--cart-rows": Math.min(cart.items.length, 4) } as React.CSSProperties}
     >
+      <Backdrop palette={palette} road={cooking && order!.status === "OUT_FOR_DELIVERY" && !showMap} />
+      <BigWord word={showMap ? "" : word} />
       <header className="bar">
         <button className="wordmark" onClick={() => document.querySelector(".talk")?.scrollTo({ top: 0, behavior: "smooth" })}>Twiggy Genie</button>
         <nav>
-          <button className="sky" onClick={nextSky} aria-label={`Colours: ${sky}. Change`}><span /></button>
+          <button className="sky" onClick={nextSky} aria-label={sky === "day" ? "Dim the lights" : "Turn the lights on"}><span /></button>
           {user && <button className="bar-button" aria-label="Browse kitchens" onClick={() => setSheet("explore")}><Search /><span>Browse</span></button>}
           {user && <button className="bar-button" onClick={() => setSheet("connect")}><Plug /><span>Use in Claude</span></button>}
-          {user && !user.email && <button className="demo-tag" onClick={() => setSheet("signup")}>Demo<span>. Create an account</span></button>}
+          {user && !user.email && <button className="demo-tag" onClick={() => setSheet("signup")}>Demo<span>: create an account</span></button>}
           {user && <button className="bar-button" onClick={() => setSheet("profile")}><Person /><span>{user.name.split(" ")[0]}</span></button>}
           {ready && !user && (
             <>
@@ -237,68 +305,93 @@ export function Genie() {
       </header>
 
       <div className="plate">
-        {showMap ? <LiveMap order={order!} onFail={() => setMapWorks(false)} /> : <Table dishes={dishes} showcase={showcase} order={moving && cart.items.length === 0 ? order : null} upNext={upNext} />}
-        {trackable && (
-          <div className="view-switch" role="group" aria-label="Show">
-            <button aria-pressed={!showMap} onClick={() => setView("food")}>Food</button>
-            <button aria-pressed={showMap} onClick={() => setView("map")}>Map</button>
-          </div>
-        )}
+        {!showMap && <Stage3D scene={scene} upNext={upNext} label={`${current}. Tap to toss it, drag to turn it.`} />}
+        {landing && <Sticker id={`tap-${current}`} className="sticker-right">{idea ? rupees(idea.price) : "Tap the plate"}</Sticker>}
+        {landing && <Sticker id={`say-${current}`} className="sticker-left" onClick={() => send(idea ? idea.message : line)}>{idea ? idea.label : `“${line}”`}</Sticker>}
+        {inStory && !showMap && <Sticker id={`dish-${current}`} className="sticker-right">{plain(current)}</Sticker>}
+        {orderIsUp && !inStory && cooking && <button className="button small watch" onClick={() => setView("story")}>Watch your order</button>}
       </div>
+      {showMap && <LiveMap order={order!} onFail={() => setMapWorks(false)} />}
+      {showMap && <button className="button small map-back" onClick={() => setView("story")}>Back to the food</button>}
 
-      <section className="talk">
+      {inStory && (
+        <OrderStory
+          order={order!} dish={current} busy={busy} onMap={trackable && !showMap ? () => setView("map") : undefined} onChat={() => setView("chat")}
+          onCancel={() => send("cancel my order")} onRate={() => setView("chat")} onReorder={() => reorder(order!)}
+        />
+      )}
+
+      <section className="talk" hidden={inStory}>
         {landing && (
           <div className="hello">
             {user ? (
               <>
-                <h1>What are you hungry for{user.name === "Guest" ? "" : `, ${user.name.split(" ")[0]}`}?</h1>
-                {ideas?.weather && <p className="hello-note">{ideas.weather.temperature}° in {user.city} {ideas.day_part === "night" ? "tonight" : `this ${ideas.day_part}`}.</p>}
+                <div>
+                  <h1>What are you hungry for{user.name === "Guest" ? "" : `, ${user.name.split(" ")[0]}`}?</h1>
+                  {ideas?.weather && <p className="hello-note">{ideas.weather.temperature}° in {user.city} {ideas.day_part === "night" ? "tonight" : `this ${ideas.day_part}`}.</p>}
+                  <button className="button browse-link" onClick={() => setSheet("explore")}>Browse kitchens</button>
+                </div>
                 <div className="ideas">
-                  {ideas?.suggestions.map((idea) => (
-                    <button key={idea.dish} onClick={() => send(idea.message)}><span>{idea.label}</span><strong>{idea.dish}</strong><span>{rupees(idea.price)}</span></button>
+                  {ideas?.suggestions.map((one) => (
+                    <button key={one.dish} onClick={() => send(one.message)}><span>{one.label}</span><strong>{one.dish}</strong><span>{rupees(one.price)}</span></button>
                   ))}
                 </div>
-                <button className="link browse-link" onClick={() => setSheet("explore")}>Browse every kitchen nearby</button>
               </>
             ) : (
               <>
-                <h1>Say what you feel like eating.</h1>
-                <p className="hello-note">Genie finds it, checks it against your diet and allergies, and orders only after you say yes.</p>
-                <button key={example} className="example" onClick={() => send(line)}>“{line}”</button>
+                <div>
+                  <h1>Say what you feel like eating.</h1>
+                  <p className="hello-note">Genie finds it, checks it against your diet and allergies, and orders only after you say yes.</p>
+                </div>
                 {ready && (
                   <div className="start">
                     <button className="button" onClick={() => setSheet("signup")}>Create your account</button>
                     <button className="button quiet" onClick={() => setSheet("demo")}>Try the demo</button>
+                    <Link className="photo-credits" href="/credits">Photo credits</Link>
                   </div>
                 )}
               </>
             )}
-            <Link className="photo-credits" href="/credits">Photo credits</Link>
+          </div>
+        )}
+        {quiet && !landing && (
+          <div className="filling">
+            <h1>Your table is filling up.</h1>
+            <p className="hello-note">Review your order when you are ready, or tell Genie what else you want.</p>
           </div>
         )}
         <Conversation entries={entries} busy={busy} cartTotal={cart.total} onSay={send} />
-        {showOrder && (
+        {orderIsUp && (
           <OrderCard
             order={order!} busy={busy} onCancel={() => send("cancel my order")} onReviewed={setOrder} onReorder={() => reorder(order!)}
-            onBrowse={() => { setPutAway(true); setSheet("explore"); }} onMap={trackable && !showMap ? () => setView("map") : undefined}
+            onBrowse={() => { setPutAway(true); setSheet("explore"); }} onMap={trackable ? () => setView("map") : undefined}
           />
         )}
         <div ref={bottom} className="thread-end" />
       </section>
 
-      <form className="ask" onSubmit={submit}>
-        <textarea
-          ref={input} rows={1} value={draft} maxLength={500} enterKeyHint="send" aria-label="Message Genie"
-          placeholder={voice.listening ? "Listening" : "Message Genie"} onChange={(e) => setDraft(e.target.value)} onKeyDown={onKeyDown}
+      {voice.chat ? (
+        <VoiceBar
+          state={voice.state} words={voice.state === "listening" ? draft : voice.state === "speaking" ? lastSpoken.current : ""} onInterrupt={voice.interrupt} onEnd={() => voice.stopChat()}
+          hint={previewing ? "Say yes to order it, or what to change" : moving ? "Ask where your food is, or say “show map”" : !user ? `Try “${line}”` : order?.status === "DELIVERED" && !putAway ? "Say “five stars”, or “order again”" : "Say what you feel like, or “stop”"}
         />
-        {voice.supported && (
-          <>
-            <button type="button" className="round" aria-pressed={voice.speaks} aria-label={voice.speaks ? "Stop reading replies aloud" : "Read replies aloud"} onClick={() => voice.setSpeaking(!voice.speaks)}><Speaker on={voice.speaks} /></button>
-            <button type="button" className={`round ${voice.listening ? "is-live" : ""}`} aria-pressed={voice.listening} aria-label="Speak your order" onClick={voice.toggle}><Mic /></button>
-          </>
-        )}
-        <button className="round primary" disabled={busy || !draft.trim()} aria-label="Send"><Send /></button>
-      </form>
+      ) : (
+        <form className="ask" onSubmit={submit}>
+          {voice.problem && <p className="ask-note" role="alert">{voice.problem}</p>}
+          {!voice.problem && inStory && busy === false && lastWords && <p className="ask-note">{lastWords}</p>}
+          {choosing && <TalkChoice onChat={startVoiceChat} onDictate={() => { setChoosing(false); voice.dictate(); }} onClose={closeChoice} />}
+          <textarea
+            rows={1} value={draft} maxLength={500} enterKeyHint="send" aria-label="Message Genie"
+            placeholder={voice.state === "dictating" ? "Listening" : "Message Genie"} onChange={(e) => { setDraft(e.target.value); voice.clearProblem(); }} onKeyDown={onKeyDown}
+          />
+          {voice.supported && <button type="button" className="round" aria-pressed={voice.speaks} aria-label={voice.speaks ? "Stop reading replies aloud" : "Read replies aloud"} onClick={() => voice.setSpeaking(!voice.speaks)}><Speaker on={voice.speaks} /></button>}
+          {voice.supported && (
+            <button type="button" className={`round ${voice.state === "dictating" ? "is-live" : ""}`} aria-expanded={choosing} aria-label={voice.state === "dictating" ? "Stop listening" : "Talk to Genie"}
+              onClick={() => (voice.state === "dictating" ? voice.dictate() : setChoosing(!choosing))}><Mic /></button>
+          )}
+          <button className="round primary" disabled={busy || !draft.trim()} aria-label="Send"><Send /></button>
+        </form>
+      )}
 
       {user && <CartPanel cart={cart} busy={busy} onChange={setCart} onReview={() => send("checkout")} />}
 
