@@ -13,7 +13,9 @@ export interface Wish {
   /** A plain yes or no, with nothing else attached. */
   yes: boolean;
   no: boolean;
-  action: "find" | "quantity" | "swap" | "remove" | "track" | "cancel" | "usual" | "view_cart" | "clear" | null;
+  action: "find" | "quantity" | "swap" | "remove" | "track" | "cancel" | "usual" | "view_cart" | "clear" | "rate" | null;
+  /** A line for the rider, such as "Leave at the door". */
+  note?: string;
   dishWords: string[];
   unknownFood: string[];
   restaurant?: string;
@@ -95,6 +97,8 @@ export function understand(raw: string): Wish {
   const yes = !text.includes("?") && (YES.test(bare) || YES.test(core) || (core === "" && /\b(yes|haan)\b/.test(bare)));
   const no = NO.test(bare) || NO.test(core);
 
+  const note = readNote(raw);
+
   const eta = take(/(?:in|within|under|less than)?\s*(\d{1,3})\s*-?\s*(?:minutes?|mins?|mint)\b(?: mein| me)?/);
   const price =
     take(/(?:under|below|within|less than|not more than|max(?:imum)?(?: of)?|up ?to|budget(?: is| of)?)\s*(?:₹|rs\.?|inr)?\s*(\d[\d,]*)(?:\s*(?:rupees|rs\.?|bucks|₹))?/) ??
@@ -128,7 +132,7 @@ export function understand(raw: string): Wish {
   const action = readAction(text, quantity, dishWords);
 
   return {
-    text: raw, hinglish, yes, no, action, dishWords, unknownFood, restaurant, cuisine, quantity,
+    text: raw, hinglish, yes, no, action, note, dishWords, unknownFood, restaurant, cuisine, quantity,
     meal: (text.match(/\b(breakfast|lunch|dinner|snack)s?\b/)?.[1] ?? (/\bnashta\b/.test(text) ? "breakfast" : undefined)) as Wish["meal"],
     light: /\blight\b|\bhalka\b/.test(text),
     yourChoice: /\b(surprise me|whatever|you (choose|pick|decide)|anything (is fine|works|will do)|kuch bhi|recommend)\b/.test(text),
@@ -161,6 +165,14 @@ function readRestaurant(raw: string): string | undefined {
   );
 }
 
+const NOTE_WORDS = /^(?:please )?((?:leave (?:it|my order|the food|the order)? ?(?:at|with|outside)|don'?t ring|do not ring|call (?:me )?(?:when|on arrival)|no cutlery|send cutlery)\b.*?)(?: please)?[.!]?$/i;
+
+/** "Leave it at the door", or anything after "note:". The whole message has to be the note. */
+function readNote(raw: string): string | undefined {
+  const text = raw.trim().replace(/[’‘]/g, "'");
+  return (text.match(/^(?:add a )?note(?: for the (?:rider|kitchen))?:\s*(.+)$/i) ?? text.match(NOTE_WORDS))?.[1].slice(0, 140);
+}
+
 function readQuantity(text: string): number | undefined {
   const digits = text.match(/\b(\d{1,2})\b/);
   if (digits) return Number(digits[1]);
@@ -173,6 +185,7 @@ function readQuantity(text: string): number | undefined {
 
 function readAction(text: string, quantity: number | undefined, dishWords: string[]): Wish["action"] {
   if (/\b(track|where('s| is) my|order status|status of|how long|kahan (hai|pahuncha|tak)|kitni der)\b/.test(text)) return "track";
+  if (/\brate (it|that|this|my|the)\b/.test(text)) return "rate";
   if (/\bcancel\b/.test(text)) return "cancel";
   if (/\b(clear|empty)\b.*\bcart\b|\bstart over\b/.test(text)) return "clear";
   if (/\b(usual|same as last|last order|phir se wahi|hamesha wala)\b/.test(text)) return "usual";

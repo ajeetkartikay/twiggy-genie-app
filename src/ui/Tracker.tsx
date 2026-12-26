@@ -10,7 +10,7 @@ const WORDS: Record<TrackedOrder["status"], string> = {
 };
 const ROAD = "M26 74 C 90 74, 92 24, 160 30 S 250 92, 314 62 S 372 26, 394 30";
 
-export function Tracker({ order, onCancel }: { order: TrackedOrder; onCancel?: () => void }) {
+export function Tracker({ order }: { order: TrackedOrder }) {
   const road = useRef<SVGPathElement>(null);
   const rider = useRef<SVGGElement>(null);
   const travelled = useRef<SVGPathElement>(null);
@@ -36,7 +36,7 @@ export function Tracker({ order, onCancel }: { order: TrackedOrder; onCancel?: (
   }, [status, timeline]);
 
   return (
-    <section className={`card tracker ${status === "CANCELLED" ? "is-off" : ""}`} aria-label="Order tracking">
+    <div className={`tracker ${status === "CANCELLED" ? "is-off" : ""}`}>
       <div className="tracker-head">
         <strong role="status">{WORDS[status]}</strong>
         {order.minutes_left > 0 && <span className="tracker-eta">{order.minutes_left} min</span>}
@@ -62,9 +62,8 @@ export function Tracker({ order, onCancel }: { order: TrackedOrder; onCancel?: (
         </g>
       </svg>
       <p className="tracker-foot">
-        {order.items.map((item) => `${item.quantity} × ${item.name}`).join(", ")} from {order.restaurant.name}. {rupees(order.total)} to {order.deliver_to}.
+        {order.items.map((item) => `${item.quantity} × ${item.name}`).join(", ")} from {order.restaurant.name}. {rupees(order.total)} to {order.deliver_to}.{order.note && ` Note: ${order.note}`}
       </p>
-      {order.can_cancel && onCancel && <button className="link" onClick={onCancel}>Cancel order</button>}
-    </section>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
-/** The whole ordering screen: conversation on one side, the thali on the other. */
+/** The whole ordering screen: conversation on one side, the plate on the other. */
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/events";
@@ -11,13 +12,14 @@ import { DemoSheet, LoginSheet, ProfileSheet, SignUpSheet, type AccountSheet } f
 import { CartPanel } from "./CartPanel";
 import { ConnectSheet } from "./ConnectSheet";
 import { Conversation } from "./Conversation";
-import { Mic, Person, Plug, Send, Speaker } from "./icons";
+import { Explore } from "./Explore";
+import { Mic, Person, Plug, Search, Send, Speaker } from "./icons";
+import { OrderCard } from "./OrderCard";
 import { useSky } from "./sky";
-import type { ThaliDish, ThaliMode } from "./Thali";
+import { Table, type TableDish } from "./Table";
 import type { Entry, GenieEntry } from "./types";
 import { useVoice } from "./useVoice";
 
-const Thali = dynamic(() => import("./Thali"), { ssr: false }); // three.js loads after the text is readable
 const LiveMap = dynamic(() => import("./map/LiveMap"), { ssr: false });
 
 interface Suggestions { day_part: string; weather: { temperature: number; sky: string } | null; suggestions: { label: string; dish: string; price: number; message: string }[] }
@@ -33,8 +35,10 @@ const EXAMPLES = [
   { say: "I want prawn curry", dish: "Prawn Curry" },
   { say: "Vada pav, 30 minute mein", dish: "Vada Pav" },
 ];
-const EMPTY_CART: CartView = { restaurant: null, items: [], item_count: 0, total: 0, eta_minutes: null, warnings: [], share_code: null };
+const EMPTY_CART: CartView = { restaurant: null, items: [], item_count: 0, total: 0, eta_minutes: null, warnings: [], share_code: null, note: "" };
 const isMoving = (order: TrackedOrder | null) => Boolean(order && order.status !== "DELIVERED" && order.status !== "CANCELLED");
+
+const DAY_MS = 86_400_000;
 
 let counter = 0;
 const newId = () => `e${(counter += 1)}`;
@@ -48,12 +52,15 @@ export function Genie() {
   const [ideas, setIdeas] = useState<Suggestions | null>(null);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sheet, setSheet] = useState<AccountSheet | "profile" | "connect" | null>(null);
+  const [sheet, setSheet] = useState<AccountSheet | "profile" | "connect" | "explore" | null>(null);
+  const [putAway, setPutAway] = useState(false); // the finished order's card, once the talk moves on
   const [view, setView] = useState<"food" | "map" | null>(null); // null means: whatever fits the moment
   const [mapWorks, setMapWorks] = useState(true);
   const [example, setExample] = useState(0);
   const [sky, nextSky] = useSky();
   const waiting = useRef(""); // a message typed before signing in
+  const latestOrder = useRef(order);
+  latestOrder.current = order;
   const bottom = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
@@ -74,6 +81,7 @@ export function Genie() {
       setEntries((all) => all.map((e) => (e.id === id && e.role === "genie" ? { ...e, ...change(e) } : e)));
     setDraft("");
     setBusy(true);
+    if (!isMoving(latestOrder.current)) setPutAway(true);
     setEntries((all) => [...all, { id: newId(), role: "user", text: message }, { id, role: "genie", text: "", steps: [], done: false }]);
 
     let reply = "";
@@ -85,7 +93,7 @@ export function Genie() {
         case "options": return update(() => ({ options: event.options }));
         case "cart": return setCart(event.cart);
         case "preview": return update(() => ({ preview: event.preview, stage: event.stage }));
-        case "order": setOrder(event.order); return update(() => ({ order: event.order }));
+        case "order": setOrder(event.order); setPutAway(false); return update(() => ({ order: event.order }));
         case "done": return update((e) => ({ done: true, brain: event.brain, ms: event.ms, ...(/above ₹2,000|₹2,000 se zyada/.test(e.text) && { stage: 2 as const }) }));
         case "error": return update(() => ({ done: true, failed: true, text: event.message }));
       }
@@ -110,9 +118,9 @@ export function Genie() {
     ]);
     setCart(currentCart);
     setOrder(latest);
+    setPutAway(!isMoving(latest) && (latest?.rating != null || Date.now() - Date.parse(latest?.placed_at ?? "") > DAY_MS));
     const past: Entry[] = chat.history.map((turn) =>
       turn.role === "user" ? { id: newId(), role: "user", text: turn.text } : { id: newId(), role: "genie", text: turn.text, steps: [], done: true });
-    if (isMoving(latest) && past.length > 0) (past[past.length - 1] as GenieEntry).order = latest!;
     setEntries(past);
     setUser(account); // last, because it releases the waiting message
     void api<Suggestions>("/api/suggestions").then(setIdeas, () => setIdeas(null));
@@ -160,7 +168,8 @@ export function Genie() {
 
   // --- small things ----------------------------------------------------------
 
-  const landing = ready && entries.length === 0;
+  const showOrder = Boolean(order && cart.items.length === 0 && !putAway);
+  const landing = ready && entries.length === 0 && !showOrder;
   useEffect(() => {
     if (!landing) return;
     const timer = setInterval(() => setExample((n) => n + 1), 5200);
@@ -168,9 +177,9 @@ export function Genie() {
   }, [landing]);
 
   const lastEntry = entries[entries.length - 1];
-  useEffect(() => { if (entries.length > 0) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [entries.length, lastEntry]);
+  useEffect(() => { if (entries.length > 0 || showOrder) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [entries.length, lastEntry, showOrder, order?.status]);
 
-  const dishes: ThaliDish[] = useMemo(() => {
+  const dishes: TableDish[] = useMemo(() => {
     if (cart.items.length > 0) return cart.items.map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity }));
     if (order && order.status !== "CANCELLED") return order.items.map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity }));
     if (!landing) return [];
@@ -178,9 +187,9 @@ export function Genie() {
     const names = user ? (ideas?.suggestions ?? []).map((s) => s.dish) : EXAMPLES.map((e) => e.dish);
     return names.length ? [{ key: `show-${example}`, name: names[example % names.length], quantity: 1 }] : [];
   }, [cart.items, order, user, example, ideas, landing]);
+  const upNext = landing ? (user ? ideas?.suggestions.map((s) => s.dish) : EXAMPLES.map((e) => e.dish))?.at((example + 1) % (user ? ideas?.suggestions.length || 1 : EXAMPLES.length)) : undefined;
   const showcase = landing && cart.items.length === 0 && !order;
   const line = EXAMPLES[example % EXAMPLES.length].say;
-  const mode: ThaliMode = cart.items.length > 0 || !moving ? "open" : order!.status === "OUT_FOR_DELIVERY" ? "away" : "cooking";
 
   // The map takes over when the rider leaves, unless the person chose a view.
   const trackable = Boolean(moving && cart.items.length === 0 && mapWorks);
@@ -189,8 +198,7 @@ export function Genie() {
 
   const previewing = !busy && lastEntry?.role === "genie" && lastEntry.preview?.total === cart.total && !lastEntry.order;
 
-  const cancel = (id: string) => { if (id === orderId) void send("cancel my order"); };
-  const reorder = async (past: PastOrder) => {
+  const reorder = async (past: Pick<PastOrder, "items">) => {
     setSheet(null);
     try {
       await api("/api/cart", { method: "DELETE" });
@@ -215,6 +223,7 @@ export function Genie() {
         <button className="wordmark" onClick={() => document.querySelector(".talk")?.scrollTo({ top: 0, behavior: "smooth" })}>Twiggy Genie</button>
         <nav>
           <button className="sky" onClick={nextSky} aria-label={`Colours: ${sky}. Change`}><span /></button>
+          {user && <button className="bar-button" aria-label="Browse kitchens" onClick={() => setSheet("explore")}><Search /><span>Browse</span></button>}
           {user && <button className="bar-button" onClick={() => setSheet("connect")}><Plug /><span>Use in Claude</span></button>}
           {user && !user.email && <button className="demo-tag" onClick={() => setSheet("signup")}>Demo<span>. Create an account</span></button>}
           {user && <button className="bar-button" onClick={() => setSheet("profile")}><Person /><span>{user.name.split(" ")[0]}</span></button>}
@@ -228,7 +237,7 @@ export function Genie() {
       </header>
 
       <div className="plate">
-        {showMap ? <LiveMap order={order!} onFail={() => setMapWorks(false)} /> : <Thali dishes={dishes} mode={mode} showcase={showcase} />}
+        {showMap ? <LiveMap order={order!} onFail={() => setMapWorks(false)} /> : <Table dishes={dishes} showcase={showcase} order={moving && cart.items.length === 0 ? order : null} upNext={upNext} />}
         {trackable && (
           <div className="view-switch" role="group" aria-label="Show">
             <button aria-pressed={!showMap} onClick={() => setView("food")}>Food</button>
@@ -249,6 +258,7 @@ export function Genie() {
                     <button key={idea.dish} onClick={() => send(idea.message)}><span>{idea.label}</span><strong>{idea.dish}</strong><span>{rupees(idea.price)}</span></button>
                   ))}
                 </div>
+                <button className="link browse-link" onClick={() => setSheet("explore")}>Browse every kitchen nearby</button>
               </>
             ) : (
               <>
@@ -263,9 +273,16 @@ export function Genie() {
                 )}
               </>
             )}
+            <Link className="photo-credits" href="/credits">Photo credits</Link>
           </div>
         )}
-        <Conversation entries={entries} busy={busy} order={order} cartTotal={cart.total} onSay={send} onCancel={cancel} />
+        <Conversation entries={entries} busy={busy} cartTotal={cart.total} onSay={send} />
+        {showOrder && (
+          <OrderCard
+            order={order!} busy={busy} onCancel={() => send("cancel my order")} onReviewed={setOrder} onReorder={() => reorder(order!)}
+            onBrowse={() => { setPutAway(true); setSheet("explore"); }} onMap={trackable && !showMap ? () => setView("map") : undefined}
+          />
+        )}
         <div ref={bottom} className="thread-end" />
       </section>
 
@@ -294,6 +311,7 @@ export function Genie() {
           onSaved={(saved) => { setUser(saved); setSheet(null); void api<CartView>("/api/cart").then(setCart); }}
         />
       )}
+      {sheet === "explore" && user && <Explore user={user} cart={cart} onCart={setCart} onClose={() => setSheet(null)} onReview={() => { setSheet(null); void send("checkout"); }} />}
       {sheet === "connect" && <ConnectSheet onClose={() => setSheet(null)} />}
     </main>
   );

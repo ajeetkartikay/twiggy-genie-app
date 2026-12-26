@@ -230,7 +230,7 @@ export function ProfileSheet({ user, busy, onSaved, onClose, onLogout, onReorder
               <div>
                 <strong>{order.restaurant}</strong>
                 <span>{order.items.map((i) => `${i.quantity} × ${i.name}`).join(", ")}</span>
-                <span>{rupees(order.total)}, {day.format(new Date(order.placed_at))}. {PAST_WORDS[order.status] ?? "On its way"}</span>
+                <span>{rupees(order.total)}, {day.format(new Date(order.placed_at))}. {PAST_WORDS[order.status] ?? "On its way"}{order.rating && `, you gave ${order.rating} out of 5`}</span>
               </div>
               {PAST_WORDS[order.status] && <button className="button quiet small" disabled={busy} onClick={() => onReorder(order)}>Order again</button>}
             </li>

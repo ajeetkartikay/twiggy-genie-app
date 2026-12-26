@@ -46,6 +46,10 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
     await confirmOrder(toolbox, pending.confirmation_id, wish, say);
   } else if (wish.no && pending) {
     say(wish.hinglish ? "Theek hai, order nahi kiya. Cart waise hi hai, kya badlein?" : "No problem, nothing was ordered. Your cart is still here. What should I change?");
+  } else if (wish.note && toolbox.context.cart.items.length > 0) {
+    await toolbox.run("set_delivery_note", { note: wish.note });
+    const preview = await toolbox.run("preview_order");
+    say(!preview.ok ? preview.data.error.message : wish.hinglish ? "Note likh diya. Order kar doon?" : "Noted for the rider. Shall I place it?");
   } else if (toolbox.context.cart.items.length > 0 && (wish.action === "view_cart" || (wish.yes && !state.offer && !lastReply.endsWith("?")))) {
     const preview = await toolbox.run("preview_order");
     say(!preview.ok ? preview.data.error.message : wish.hinglish ? "Yeh raha aapka preview. Order kar doon?" : "Here is your preview. Shall I place it?");

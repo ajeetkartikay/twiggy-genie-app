@@ -38,6 +38,9 @@ export async function gate(name: string, args: Args, ctx: GateContext): Promise<
     case "cancel_order":
       return wish.action === "cancel" ? { allow: true, args } : no("The user did not ask to cancel. Ask them first.");
 
+    case "rate_order":
+      return wish.action === "rate" ? { allow: true, args } : no("The user did not give a rating. Ask them for one to five stars.");
+
     case "search_restaurants":
       if ((ctx.searches += 1) > MAX_SEARCHES) return no("That is enough searching. Tell the user what you found, or offer a suggestion.");
       return {

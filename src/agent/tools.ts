@@ -21,6 +21,8 @@ const LABELS: Record<string, string> = {
   place_order: "Placing your order",
   track_order: "Finding your order",
   cancel_order: "Cancelling the order",
+  set_delivery_note: "Writing your note",
+  rate_order: "Saving your rating",
   get_usual_order: "Remembering what you like",
 };
 
@@ -60,13 +62,13 @@ export class Toolbox {
     const shielded = JSON.stringify(data).includes('"description_filtered":true');
     this.emit({ type: "tool_done", id, ok, summary: summarise(name, ok, data), ms: Date.now() - started, ...(shielded && { shielded }) });
 
-    if (ok && (name === "add_to_cart" || name === "update_cart_item")) this.updateCart(data);
+    if (ok && (name === "add_to_cart" || name === "update_cart_item" || name === "set_delivery_note")) this.updateCart(data);
     if (ok && name === "preview_order") {
       this.previewed = true;
       this.context.state.pending = { confirmation_id: data.confirmation_id, stage: 1 };
       this.emit({ type: "preview", preview: data, stage: 1 });
     }
-    if (ok && (name === "track_order" || name === "cancel_order" || name === "place_order")) this.emit({ type: "order", order: data });
+    if (ok && (name === "track_order" || name === "cancel_order" || name === "place_order" || name === "rate_order")) this.emit({ type: "order", order: data });
     if (data.error?.code === "different_restaurant") this.replaceBlocked = true;
     return { ok, data };
   }
@@ -104,6 +106,8 @@ function summarise(name: string, ok: boolean, data: any): string {
     case "add_to_cart":
     case "update_cart_item":
     case "view_cart": return data.item_count === 0 ? "Cart is empty" : `${data.item_count} in cart, ₹${data.total}`;
+    case "set_delivery_note": return data.note ? `“${data.note}”` : "Note removed";
+    case "rate_order": return `${data.rating} out of 5 for ${data.restaurant.name}`;
     case "preview_order": return `₹${data.total}, about ${data.eta_minutes} minutes`;
     case "get_usual_order": return data.usual.length ? data.usual.map((u: any) => u.name).slice(0, 2).join(", ") : "No past orders yet";
     default: return data.status ? data.status.replaceAll("_", " ").toLowerCase() : "Done";

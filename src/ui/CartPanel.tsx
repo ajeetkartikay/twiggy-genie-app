@@ -1,5 +1,5 @@
 "use client";
-/** The live cart, floating under the thali. */
+/** The live cart, floating under the plate. */
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import type { CartItem, CartView } from "@/commerce/cart";

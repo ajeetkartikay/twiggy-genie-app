@@ -40,6 +40,11 @@ export async function runRules(wish: Wish, toolbox: Toolbox, say: Say): Promise<
       const cancelled = await toolbox.call("cancel_order", { order_id: latest.data.order_id });
       return cancelled.ok ? t("Done, that order is cancelled.", "Ho gaya, order cancel kar diya.") : say(cancelled.data.error.message);
     }
+    case "rate": {
+      if (!wish.quantity || wish.quantity > 5) return t("How many stars, from one to five?", "Kitne star, ek se paanch?");
+      const { ok, data } = await toolbox.call("rate_order", { food: wish.quantity });
+      return ok ? t(`Thank you. ${wish.quantity} out of 5 for ${data.restaurant.name}.`, `Shukriya! ${data.restaurant.name} ko 5 mein se ${wish.quantity}.`) : say(data.error.message);
+    }
     case "clear": {
       for (const item of [...toolbox.context.cart.items]) await toolbox.call("update_cart_item", { dish_id: item.dish_id, quantity: 0 });
       return t("Your cart is empty. What shall we start with?", "Cart khaali kar diya. Kya mangwayein?");

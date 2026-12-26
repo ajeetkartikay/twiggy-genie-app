@@ -1,6 +1,6 @@
 /** Input and output shapes of the MCP tools. MCP clients see these as JSON Schema. */
 import { z } from "zod";
-import { MAX_QUANTITY } from "@/commerce/cart";
+import { MAX_NOTE, MAX_QUANTITY } from "@/commerce/cart";
 import { ALLERGENS } from "@/commerce/guardrails";
 
 const dishId = z.string().describe("Dish id, for example D0001");
@@ -102,6 +102,7 @@ export const cartOutput = z.object({
   eta_minutes: z.number().nullable(),
   warnings: z.array(z.string()),
   share_code: z.string().nullable(),
+  note: z.string().describe("The user's line for the kitchen and the rider"),
 });
 
 export const previewOutput = z.object({
@@ -112,6 +113,7 @@ export const previewOutput = z.object({
   total: z.number(),
   eta_minutes: z.number(),
   deliver_to: z.string().describe("Always the address in the user's profile"),
+  note: z.string(),
   needs_second_confirmation: z.boolean(),
   warnings: z.array(z.string()),
   next_step: z.string(),
@@ -135,7 +137,19 @@ export const orderOutput = z.object({
   eta_minutes: z.number(),
   minutes_left: z.number(),
   can_cancel: z.boolean(),
+  note: z.string(),
+  rating: z.number().nullable().describe("Stars this user gave the food, null before they rate it"),
   timeline: z.array(z.object({ status: orderStatus, at: z.string() })),
+});
+
+export const noteInput = z.object({
+  note: z.string().max(MAX_NOTE).describe("For example 'Leave at the door'. An empty string removes it."),
+});
+const stars = z.number().int().min(1).max(5);
+export const rateInput = z.object({
+  food: stars.describe("Stars for the food"),
+  delivery: stars.optional().describe("Stars for the delivery"),
+  order_id: z.string().optional().describe("Leave out for the latest order"),
 });
 
 export const usualInput = z.object({ restaurant: z.string().optional().describe("Part of a restaurant name") });

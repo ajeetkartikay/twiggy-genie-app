@@ -11,6 +11,7 @@ import { travelMinutes } from "./places";
 import type { User } from "./users";
 
 export const MAX_QUANTITY = 25;
+export const MAX_NOTE = 140;
 export const newId = (prefix: string) => `${prefix}_${randomBytes(12).toString("base64url")}`;
 
 export interface CartItem {
@@ -46,10 +47,10 @@ export async function loadItems(q: Query, cartId: string): Promise<CartItem[]> {
 
 export const cartTotal = (items: CartItem[]) => items.reduce((sum, item) => sum + item.line_total, 0);
 
-/** Identifies exactly what was previewed. Any change to dishes, amounts, prices or address changes it. */
-export function cartFingerprint(items: CartItem[], address: string): string {
+/** Identifies exactly what was previewed. Any change to dishes, amounts, prices, address or note changes it. */
+export function cartFingerprint(items: CartItem[], address: string, note: string): string {
   const lines = items.map((i) => `${i.dish_id}|${i.added_by}|${i.quantity}|${i.price}`).sort();
-  return createHash("sha256").update([address, ...lines].join("\n")).digest("hex");
+  return createHash("sha256").update([address, note, ...lines].join("\n")).digest("hex");
 }
 
 /** Things the user should hear before saying yes. */
@@ -76,6 +77,7 @@ export async function viewCart(user: User) {
     eta_minutes: restaurant ? Math.max(...items.map((i) => i.prep_minutes)) + travelMinutes(restaurant as any, user) : null,
     warnings: items.length > 0 ? cartWarnings(user, total) : [],
     share_code: (cart?.share_code as string | null) ?? null,
+    note: (cart?.note as string | undefined) ?? "",
   };
 }
 export type CartView = Awaited<ReturnType<typeof viewCart>>;
@@ -156,6 +158,15 @@ export async function clearCart(user: User): Promise<CartView> {
     "DELETE FROM cart_items WHERE cart_id IN (SELECT id FROM carts WHERE user_id = $1 AND status = 'open')",
     [user.id],
   );
+  return viewCart(user);
+}
+
+/** "Leave at the door": a line for the kitchen and the rider. It can't change the address or the bill. */
+export async function setNote(user: User, note: string): Promise<CartView> {
+  await transaction(async (q) => {
+    const cart = await lockOpenCart(q, user.id);
+    await q("UPDATE carts SET note = $2 WHERE id = $1", [cart.id, note.replace(/\s+/g, " ").trim().slice(0, MAX_NOTE)]);
+  });
   return viewCart(user);
 }
 

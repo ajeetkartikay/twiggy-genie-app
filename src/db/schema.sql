@@ -126,3 +126,27 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS drop_lat double precision;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS drop_lng double precision;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS route jsonb;
+
+-- Added with reviews, favourites and delivery notes.
+ALTER TABLE carts ADD COLUMN IF NOT EXISTS note text NOT NULL DEFAULT '';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS note text NOT NULL DEFAULT '';
+
+-- One review per delivered order, so a restaurant can't be reviewed by someone who never ate there.
+CREATE TABLE IF NOT EXISTS reviews (
+  order_id      text PRIMARY KEY REFERENCES orders (id) ON DELETE CASCADE,
+  user_id       text NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  restaurant_id text NOT NULL REFERENCES restaurants (id),
+  food          int NOT NULL CHECK (food BETWEEN 1 AND 5),
+  delivery      int CHECK (delivery BETWEEN 1 AND 5),
+  tags          text[] NOT NULL DEFAULT '{}',
+  comment       text NOT NULL DEFAULT '',   -- untrusted text: shown to people, never sent to a model
+  created_at    timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS reviews_restaurant ON reviews (restaurant_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS favourites (
+  user_id       text NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+  restaurant_id text NOT NULL REFERENCES restaurants (id),
+  created_at    timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, restaurant_id)
+);

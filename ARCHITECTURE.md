@@ -28,7 +28,7 @@ flowchart LR
 | `src/auth` | Passwords, tokens, rate limits. |
 | `src/db` | `schema.sql` and a small query helper. |
 | `src/app` | Routes. Thin: read the request, call the core, answer. |
-| `src/ui` | The web app. `Thali.tsx` draws the 3D plate, `food/dishes.ts` is the recipe for each of the 46 dishes, and `food/models.ts` builds the ingredients from simple shapes. `map/` holds the live map and the address map, and `account.tsx` the sign-up, demo and profile. |
+| `src/ui` | The web app. `Table.tsx` sets the photo plates, `food/photos.ts` finds the photo of a dish, `Explore.tsx` is browsing and menus, and `OrderCard.tsx` is everything after the order: tracking, rating, order again. `map/` holds the live map and the address map, and `account.tsx` the sign-up, demo and profile. |
 | `evals`, `tests` | Intent evals, MCP ordering tasks, unit and flow tests. |
 
 ## The confirmation id
@@ -59,7 +59,7 @@ sequenceDiagram
 
 1. The id exists and belongs to this user.
 2. It is unused and less than 10 minutes old.
-3. The cart's fingerprint still matches, so nothing changed since the preview.
+3. The cart's fingerprint still matches, so nothing changed since the preview: not the dishes, the address or the delivery note.
 4. Every dish still passes diet, allergen, open and city checks.
 5. The total is at most ₹2,000, or this is the second confirmation.
 
@@ -108,9 +108,17 @@ Default budget is a filter and a warning, not a wall. It applies when a request 
 - `tokens` covers web sessions, MCP tokens and eval tokens. Only a SHA-256 hash is stored.
 - `carts`: a partial unique index allows one open cart per user. `cart_items.added_by` names the friend in a group order.
 - `confirmations`, `orders`, `order_items`: an order keeps its own copy of names, prices, the delivery pin and the route.
+- `reviews` holds one row per delivered order. `favourites` holds the kitchens a user saved.
 - `conversations` keeps Genie's state on the server, so a browser can't forge a pending order.
 
 Every query about a cart or an order filters by the user id from the token. No tool accepts a user id.
+
+## Reviews
+
+- Only the person who ordered can review, once the order is delivered. The order id is the primary key, so an order has one review, and posting again replaces it.
+- **A review is text written by a stranger, so it is another way to inject instructions.** Comments are shown to people on the restaurant's page. They are never returned by an MCP tool and never reach a model. `rate_order` takes stars only, with no free text.
+- The dataset's own rating stays as it is and still drives search, so the evals and the MCP tasks give the same answer whoever has reviewed. Twiggy diners' average is shown next to it.
+- Genie can call `rate_order` only when the user's own message gives a rating.
 
 ## Search, ETA and the simulator
 
@@ -136,7 +144,7 @@ Every query about a cart or an order filters by the user id from the token. No t
 | Stateless MCP over HTTP | Works on serverless, serves old and new protocol versions | No server-initiated messages |
 | Genie calls the MCP server in memory | Same tools and rules, no network hop | The HTTP layer is tested by `evals/mcp-tasks.ts` instead |
 | Order and cart streams poll the database | No extra service | A check every 1.5 to 2.5 seconds per open page |
-| 3D thali drawn in code | No downloads, and any dish gets a look | About 150 KB more JavaScript, loaded after the text |
+| One photo per kind of dish | Real food, and no 3D library to load. The next plate's photo is fetched early, so plates change without a gap | Two kitchens' masala dosas look the same |
 | Free public map and route servers | No key, no account, no bill | No uptime promise, so both have a fallback |
 
 ## Known limits

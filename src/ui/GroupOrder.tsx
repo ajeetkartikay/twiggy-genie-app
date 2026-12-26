@@ -1,14 +1,13 @@
 "use client";
 /** What a friend sees after opening a group link: a name, their allergies, and the menu. */
-import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CartItem } from "@/commerce/cart";
 import { ALLERGENS, dietAllows, type Diet } from "@/commerce/guardrails";
 import { api, rupees } from "./api";
 import { VegMark } from "./icons";
+import { DishPhoto } from "./food/DishPhoto";
 import { useSky } from "./sky";
-
-const Thali = dynamic(() => import("./Thali"), { ssr: false });
+import { Table } from "./Table";
 
 interface MenuDish { id: string; name: string; price: number; veg_type: "veg" | "egg" | "nonveg"; jain_friendly: boolean; allergens: string[]; spice_level: number; rating: number }
 interface Group { host: string; city: string; cart: { items: CartItem[]; total: number; restaurant: { id: string; name: string; cuisine: string } | null }; menu: MenuDish[] }
@@ -46,7 +45,7 @@ export function GroupOrder({ code }: { code: string }) {
   if (!group) return <main className="group" aria-busy="true" />;
   return (
     <main className="group">
-      <div className="group-plate"><Thali dishes={dishes} mode="open" /></div>
+      <div className="group-plate"><Table dishes={dishes} /></div>
       <div className="group-body">
         <h1>Add your dish to {group.host === "Guest" ? "the" : `${group.host}'s`} order</h1>
         {group.cart.restaurant ? <p className="hello-note">From {group.cart.restaurant.name}. {rupees(group.cart.total)} so far, and the host pays.</p> : <p className="hello-note">The host hasn&apos;t picked a restaurant yet. This page updates by itself.</p>}
@@ -69,8 +68,8 @@ export function GroupOrder({ code }: { code: string }) {
             const mine = group.cart.items.find((i) => i.dish_id === dish.id && i.added_by === name.trim())?.quantity ?? 0;
             return (
               <li key={dish.id}>
-                <VegMark type={dish.veg_type} />
-                <span className="cart-name">{dish.name}<em>{rupees(dish.price)}, {dish.rating} stars{dish.spice_level >= 4 ? ", very spicy" : ""}</em></span>
+                <DishPhoto name={dish.name} size={64} />
+                <span className="cart-name"><VegMark type={dish.veg_type} /> {dish.name}<em>{rupees(dish.price)}, {dish.rating} stars{dish.spice_level >= 4 ? ", very spicy" : ""}</em></span>
                 {mine > 0 ? (
                   <span className="stepper"><button aria-label={`One less ${dish.name}`} onClick={() => change(dish, mine - 1)}>−</button><output>{mine}</output><button aria-label={`One more ${dish.name}`} onClick={() => change(dish, mine + 1)}>+</button></span>
                 ) : <button className="button small" onClick={() => change(dish, 1)}>Add</button>}

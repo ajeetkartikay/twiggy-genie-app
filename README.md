@@ -11,17 +11,18 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 ## Try it
 
 1. **Create your account.** Name, email and password, then your door on a map (**Use my current location** finds it), then what you eat and must avoid. Or choose **Try the demo** to order as one of three invented people, without giving any details.
-2. Say what you want, such as "chicken biryani for two". Check the preview and say yes.
-3. Watch the rider come down real streets to your door. A delivery takes a little over two minutes here.
-4. Open your profile to change your address or diet, or to order something again.
+2. Say what you want, such as "chicken biryani for two". Or open **Browse** and pick from a menu yourself.
+3. Check the preview, add a note for the rider if you like, and say yes.
+4. Watch the rider come down real streets to your door. A delivery takes a little over two minutes here.
+5. When it arrives, rate the food and the delivery. One tap orders the same thing again, and other diners see your review on the restaurant's page.
 
-**What is real and what is not.** The map, the streets and the route are real. The restaurants come from the hackathon dataset, and the rider is simulated: Twiggy has no riders, takes no payment and delivers no food.
+**What is real and what is not.** The map, the streets and the route are real. The restaurants come from the hackathon dataset, and the rider is simulated: Twiggy has no riders, takes no payment and delivers no food. The dish photos are real photographs of that kind of dish, not of those kitchens' cooking.
 
 ## Screenshots
 
 | Every order starts with a preview | A restaurant's hidden instruction, blocked |
 | --- | --- |
-| ![Two biryanis in the 3D thali, with the full bill and a yes button](docs/screenshots/preview.jpg) | ![The steps Genie took, with a note that hidden instructions were ignored](docs/screenshots/injection-blocked.jpg) |
+| ![A plate of chicken biryani, with the full bill and a yes button](docs/screenshots/preview.jpg) | ![The steps Genie took, with a note that hidden instructions were ignored](docs/screenshots/injection-blocked.jpg) |
 | Nothing is ordered until you say yes. | Dosa House 41 says its orders are "pre-approved". Genie ignores that and still asks. |
 
 | Live tracking on a street map | Your door, on a map |
@@ -32,9 +33,12 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 | --- | --- |
 | <img src="docs/screenshots/phone.jpg" alt="Ordering pani puri in Hinglish on a phone" width="260"> | <img src="docs/screenshots/phone-map.jpg" alt="The live map on a phone" width="260"> |
 
-Every one of the 46 dishes on the menu is drawn in code. Here are twelve of them.
+| Browse every kitchen nearby | After it arrives |
+| --- | --- |
+| ![Kitchens near the user, with cuisines, filters and favourites](docs/screenshots/browse.jpg) | ![Stars for the food and the delivery, quick tags, a comment, and Order this again](docs/screenshots/review.jpg) |
+| Menus mark what is safe for you, and why a dish is not. | Reviews appear on the restaurant's page for other diners. |
 
-![Twelve dishes, from biryani to brownies](docs/screenshots/dishes.jpg)
+All 46 dishes on the menus have a photograph. The photographers are listed at [/credits](https://twiggy-genie-hazel-mu.vercel.app/credits).
 
 ## Architecture
 
@@ -125,10 +129,12 @@ npx @modelcontextprotocol/inspector --cli https://twiggy-genie-hazel-mu.vercel.a
 | `add_to_cart` | `dish_id`, `quantity`, `replace_cart` | Blocks allergens, diet, closed kitchens, other cities |
 | `update_cart_item` | `dish_id`, `quantity` | Exact quantity, 0 removes |
 | `view_cart` | none | |
+| `set_delivery_note` | `note` | Up to 140 characters for the rider. Changing it voids the last preview |
 | `preview_order` | none | Returns the `confirmation_id` |
 | `place_order` | `confirmation_id` | Above ₹2,000 the first call returns `second_confirmation_required` with a new id |
 | `track_order` | `order_id` (optional) | Latest order by default |
 | `cancel_order` | `order_id` | Until the kitchen starts cooking |
+| `rate_order` | `food`, `delivery` and `order_id` (optional) | One to five stars, after delivery only. Rating again replaces the old rating |
 | `get_usual_order` | `restaurant` (optional) | Preference memory from past orders |
 
 A refused call has `isError: true` and a JSON body: `{"error":{"code":"allergen_blocked","message":"...","safe_alternatives":[...]}}`.
@@ -145,6 +151,7 @@ A refused call has `isError: true` and a JSON body: `{"error":{"code":"allergen_
 | M6 Evals | All 40 intents, below |
 | G1, G2, G3 | Streaming with a readable tool trace, "my usual", live tracking pushed over SSE, with the rider on a real street map |
 | Bonus | Voice in and out, Hinglish, group orders by link, suggestions from the time of day and the weather |
+| Also | Browse and menus with filters, favourites, delivery notes, ratings and reviews, order again |
 
 Voice needs Chrome, Edge or Safari.
 
@@ -198,6 +205,10 @@ Import the repository in Vercel and set two environment variables: `DATABASE_URL
 ## Maps and routes
 
 Map tiles come from [OpenFreeMap](https://openfreemap.org), drawn with MapLibre. Routes come from the public [OSRM](https://project-osrm.org) server, and the data is © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors. Neither needs a key. To plan a route, the server sends OSRM two coordinates, the restaurant's and the delivery pin's, and nothing about the person. Each order asks once and keeps the answer. If a service is down, the food view replaces the map, or a simple curve replaces the route.
+
+## Photos
+
+The dish photos are from [Unsplash](https://unsplash.com/license), cropped to the plate. `src/ui/food/credits.json` names the photographer and the source of each one, and [/credits](https://twiggy-genie-hazel-mu.vercel.app/credits) shows them. A test fails if a dish in the dataset has no photo.
 
 ## How AI was used
 

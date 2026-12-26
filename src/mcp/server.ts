@@ -3,10 +3,11 @@
  * so a tool has no way to name, read or change somebody else's cart.
  */
 import { McpServer } from "@modelcontextprotocol/server";
-import { addToCart, setQuantity, viewCart } from "@/commerce/cart";
+import { addToCart, setNote, setQuantity, viewCart } from "@/commerce/cart";
 import { getMenu, searchRestaurants } from "@/commerce/catalog";
 import { TwiggyError } from "@/commerce/errors";
 import { cancelOrder, placeOrder, previewOrder, trackOrder, usualOrder } from "@/commerce/orders";
+import { reviewOrder } from "@/commerce/reviews";
 import type { User } from "@/commerce/users";
 import * as s from "./schemas";
 
@@ -88,6 +89,18 @@ export function createTwiggyServer(user: User): McpServer {
     description: "Cancel an order before the kitchen starts cooking.",
     inputSchema: s.cancelInput, outputSchema: s.orderOutput, annotations: { ...writes, destructiveHint: true },
   }, (input) => respond(() => cancelOrder(user, input.order_id)));
+
+  server.registerTool("set_delivery_note", {
+    title: "Delivery note",
+    description: "Set a short note for the kitchen and the rider, in the user's own words. It can't change the address. Preview again afterwards.",
+    inputSchema: s.noteInput, outputSchema: s.cartOutput, annotations: { ...writes, idempotentHint: true },
+  }, (input) => respond(() => setNote(user, input.note)));
+
+  server.registerTool("rate_order", {
+    title: "Rate order",
+    description: "Save the user's stars for a delivered order. Only use stars the user gave.",
+    inputSchema: s.rateInput, outputSchema: s.orderOutput, annotations: { ...writes, idempotentHint: true },
+  }, (input) => respond(() => reviewOrder(user, input)));
 
   server.registerTool("get_usual_order", {
     title: "Usual order",

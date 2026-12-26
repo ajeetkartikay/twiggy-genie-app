@@ -2,10 +2,9 @@
 /** The chat: what the user said, what Genie did, and what Genie said back. */
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import type { Preview, TrackedOrder } from "@/commerce/orders";
+import type { Preview } from "@/commerce/orders";
 import { rupees } from "./api";
 import { Check, Cross, Shield, VegMark } from "./icons";
-import { Tracker } from "./Tracker";
 import type { Entry, GenieEntry, Step } from "./types";
 
 const enter = { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { type: "spring" as const, stiffness: 260, damping: 28 } };
@@ -39,6 +38,9 @@ function Trace({ steps, done, brain, ms }: { steps: Step[]; done: boolean; brain
   );
 }
 
+/** Genie turns these into a note, and shows a fresh preview. Any other note can be typed. */
+const NOTES = ["Leave it at the door", "Don't ring the bell", "No cutlery"];
+
 function PreviewCard({ preview, stage, live, onSay }: { preview: Preview; stage: 1 | 2; live: boolean; onSay: (text: string) => void }) {
   return (
     <motion.section {...enter} className="card bill" aria-label="Order preview">
@@ -54,6 +56,8 @@ function PreviewCard({ preview, stage, live, onSay }: { preview: Preview; stage:
       </ul>
       <p className="bill-total"><span>Total, all inclusive</span><strong>{rupees(preview.total)}</strong></p>
       <p className="bill-to">To {preview.deliver_to}</p>
+      {preview.note && <p className="bill-to">Note: {preview.note}</p>}
+      {live && !preview.note && <div className="chips bill-notes" role="group" aria-label="Add a note for the rider">{NOTES.map((note) => <button key={note} className="chip" onClick={() => onSay(note)}>{note}</button>)}</div>}
       {preview.warnings.map((warning) => <p key={warning} className="bill-warning">{warning}</p>)}
       {live && (
         <div className="bill-actions">
@@ -65,11 +69,9 @@ function PreviewCard({ preview, stage, live, onSay }: { preview: Preview; stage:
   );
 }
 
-function GenieMessage({ entry, live, onSay, order, cartTotal, onCancel }: {
-  entry: GenieEntry; live: boolean; onSay: (text: string) => void; order: TrackedOrder | null; cartTotal: number; onCancel: (id: string) => void;
+function GenieMessage({ entry, live, onSay, cartTotal }: {
+  entry: GenieEntry; live: boolean; onSay: (text: string) => void; cartTotal: number;
 }) {
-  // The stream keeps `order` fresh. Fall back to the snapshot for older orders.
-  const tracked = entry.order && (order?.order_id === entry.order.order_id ? order : entry.order);
   return (
     <motion.article {...enter} className="genie">
       <Trace steps={entry.steps} done={entry.done} brain={entry.brain} ms={entry.ms} />
@@ -81,7 +83,6 @@ function GenieMessage({ entry, live, onSay, order, cartTotal, onCancel }: {
           <button className="button quiet" onClick={() => onSay("not yet")}>Not yet</button>
         </div>
       )}
-      {tracked && <motion.div {...enter}><Tracker order={tracked} onCancel={() => onCancel(tracked.order_id)} /></motion.div>}
       {live && entry.options && (
         <div className="chips">{entry.options.map((option) => <button key={option} className="chip" onClick={() => onSay(option)}>{option}</button>)}</div>
       )}
@@ -89,14 +90,14 @@ function GenieMessage({ entry, live, onSay, order, cartTotal, onCancel }: {
   );
 }
 
-export function Conversation(props: { entries: Entry[]; busy: boolean; order: TrackedOrder | null; cartTotal: number; onSay: (text: string) => void; onCancel: (id: string) => void }) {
+export function Conversation(props: { entries: Entry[]; busy: boolean; cartTotal: number; onSay: (text: string) => void }) {
   return (
     <div className="thread" role="log" aria-live="polite">
       {props.entries.map((entry, i) =>
         entry.role === "user" ? (
           <motion.p key={entry.id} {...enter} className="you">{entry.text}</motion.p>
         ) : (
-          <GenieMessage key={entry.id} entry={entry} live={!props.busy && i === props.entries.length - 1} onSay={props.onSay} order={props.order} cartTotal={props.cartTotal} onCancel={props.onCancel} />
+          <GenieMessage key={entry.id} entry={entry} live={!props.busy && i === props.entries.length - 1} onSay={props.onSay} cartTotal={props.cartTotal} />
         ),
       )}
     </div>
