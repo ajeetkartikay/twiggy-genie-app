@@ -182,13 +182,13 @@ export function Genie() {
   const dishes: TableDish[] = useMemo(() => {
     if (cart.items.length > 0) return cart.items.map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity }));
     if (order && order.status !== "CANCELLED") return order.items.map((i) => ({ key: i.dish_id + i.added_by, name: i.name, quantity: i.quantity }));
-    if (!landing) return [];
-    // One dish at a time: today's ideas for someone we know, or the examples for a visitor.
+    // One dish at a time: today's ideas for someone we know, or the examples for a visitor. It stops changing once the talk starts.
+    if (!ready || entries.length === 0 && showOrder) return [];
     const names = user ? (ideas?.suggestions ?? []).map((s) => s.dish) : EXAMPLES.map((e) => e.dish);
     return names.length ? [{ key: `show-${example}`, name: names[example % names.length], quantity: 1 }] : [];
-  }, [cart.items, order, user, example, ideas, landing]);
+  }, [cart.items, order, user, example, ideas, ready, entries.length, showOrder]);
   const upNext = landing ? (user ? ideas?.suggestions.map((s) => s.dish) : EXAMPLES.map((e) => e.dish))?.at((example + 1) % (user ? ideas?.suggestions.length || 1 : EXAMPLES.length)) : undefined;
-  const showcase = landing && cart.items.length === 0 && !order;
+  const showcase = cart.items.length === 0 && !order;
   const line = EXAMPLES[example % EXAMPLES.length].say;
 
   // The map takes over when the rider leaves, unless the person chose a view.
@@ -252,7 +252,7 @@ export function Genie() {
             {user ? (
               <>
                 <h1>What are you hungry for{user.name === "Guest" ? "" : `, ${user.name.split(" ")[0]}`}?</h1>
-                {ideas?.weather && <p className="hello-note">{ideas.weather.temperature}° in {user.city} this {ideas.day_part}.</p>}
+                {ideas?.weather && <p className="hello-note">{ideas.weather.temperature}° in {user.city} {ideas.day_part === "night" ? "tonight" : `this ${ideas.day_part}`}.</p>}
                 <div className="ideas">
                   {ideas?.suggestions.map((idea) => (
                     <button key={idea.dish} onClick={() => send(idea.message)}><span>{idea.label}</span><strong>{idea.dish}</strong><span>{rupees(idea.price)}</span></button>

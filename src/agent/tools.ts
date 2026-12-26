@@ -99,7 +99,8 @@ function summarise(name: string, ok: boolean, data: any): string {
   switch (name) {
     case "search_restaurants": {
       const hidden = data.hidden_for_safety.length;
-      const found = data.total_restaurants === 0 ? "No match" : `${data.total_restaurants} ${data.total_restaurants === 1 ? "kitchen" : "kitchens"} found`;
+      const closest = data.suggestions.map((dish: any) => dish.name).slice(0, 2).join(" and ");
+      const found = data.total_restaurants === 0 ? `No exact match${closest && `. Closest: ${closest}`}` : `${data.total_restaurants} ${data.total_restaurants === 1 ? "kitchen" : "kitchens"} found`;
       return hidden ? `${found}. Left out ${data.hidden_for_safety[0].name}: ${data.hidden_for_safety[0].reason}` : found;
     }
     case "get_menu": return `${data.restaurant.name}: ${data.dishes.filter((d: any) => d.safe_for_you).length} of ${data.dishes.length} dishes are safe for you`;
