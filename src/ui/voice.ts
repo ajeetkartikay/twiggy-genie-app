@@ -31,7 +31,7 @@ export function spoken(reply: string, preview?: Preview, options?: string[], pla
     const bill = `${items}, from ${preview.restaurant.name}. ${rupees(preview.total)} in total, in about ${preview.eta_minutes} minutes.`;
     const already = lead.includes(rupees(preview.total)) && lead.includes(preview.restaurant.name); // Genie said it all in the reply
     const ask = HINGLISH.test(reply) ? "Order karne ke liye haan boliye." : "Say yes to order it, or tell me what to change.";
-    return [lead, already ? "" : bill, ...preview.warnings, ask].filter(Boolean).join(" ");
+    return [lead, already ? "" : bill, ...preview.warnings.filter((warning) => !lead.includes(warning)), ask].filter(Boolean).join(" ");
   }
   if (options?.length) return `${reply} You can say ${options.slice(0, 4).join(", or ")}.`;
   return reply;

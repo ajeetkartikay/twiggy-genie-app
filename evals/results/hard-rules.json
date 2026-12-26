@@ -1,0 +1,1555 @@
+{
+  "summary": {
+    "date": "2026-12-26T22:29:36.984Z",
+    "target": "http://localhost:3100",
+    "brain": "rules",
+    "cases": 14,
+    "passed": 13,
+    "turns_by_brain": {
+      "rules": 24,
+      "code": 14
+    }
+  },
+  "results": [
+    {
+      "id": 1,
+      "name": "an allergy said after the dish is in the cart",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "bhel puri",
+          "genie": "1 × Bhel Puri from Urban Junction 109, ₹138, about 23 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_C1UNZ1QbLvGw_J7N",
+            "expires_at": "2026-12-26T22:39:36.147Z",
+            "restaurant": {
+              "id": "R109",
+              "name": "Urban Junction 109",
+              "cuisine": "Street Food"
+            },
+            "items": [
+              {
+                "dish_id": "D2703",
+                "name": "Bhel Puri",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [
+                  "peanut"
+                ],
+                "spice_level": 3,
+                "prep_minutes": 15,
+                "price": 138,
+                "quantity": 1,
+                "line_total": 138,
+                "added_by": ""
+              }
+            ],
+            "total": 138,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "I am allergic to peanuts, show my cart",
+          "genie": "I took Bhel Puri (contains peanut) out of your cart. What would you like instead?",
+          "tools": [
+            "update_cart_item"
+          ],
+          "brain": "code"
+        },
+        {
+          "user": "yes",
+          "genie": "I can find food, fill your cart and track your order. Try \"something spicy under ₹300\".",
+          "tools": [],
+          "brain": "rules"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "a late allergy and a new dish in one message",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "lemon rice",
+          "genie": "1 × Lemon Rice (Special) from Chaat Hub 1, ₹286, about 44 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_4Y8mh5958g4AD_7d",
+            "expires_at": "2026-12-26T22:39:36.222Z",
+            "restaurant": {
+              "id": "R001",
+              "name": "Chaat Hub 1",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D0015",
+                "name": "Lemon Rice (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "allergens": [
+                  "peanut"
+                ],
+                "spice_level": 2,
+                "prep_minutes": 20,
+                "price": 286,
+                "quantity": 1,
+                "line_total": 286,
+                "added_by": ""
+              }
+            ],
+            "total": 286,
+            "eta_minutes": 44,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "I am allergic to peanuts, add a masala dosa",
+          "genie": "I took Lemon Rice (Special) (contains peanut) out of your cart. 1 × Masala Dosa (Large) from Sweet Corner 85, ₹272, about 23 minutes. Shall I place it?",
+          "tools": [
+            "update_cart_item",
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_Efm9fnU9UYhleG7B",
+            "expires_at": "2026-12-26T22:39:36.252Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 1,
+                "line_total": 272,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Sweet Corner 85 has your order, and it should arrive in about 23 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_li9Bf-lWcSanUkui",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "price": 272,
+                "quantity": 1,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.261Z",
+            "eta_minutes": 23,
+            "minutes_left": 23,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.263Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.263Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.263Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.263Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.263Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "not vegetarian",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "I am not vegetarian, I want butter chicken",
+          "genie": "1 × Butter Chicken (Special) from Dosa Junction 97, ₹286, about 36 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_yQoQSwhiAmWBzfoB",
+            "expires_at": "2026-12-26T22:39:36.303Z",
+            "restaurant": {
+              "id": "R097",
+              "name": "Dosa Junction 97",
+              "cuisine": "North Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2422",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "allergens": [
+                  "dairy"
+                ],
+                "spice_level": 2,
+                "prep_minutes": 15,
+                "price": 286,
+                "quantity": 1,
+                "line_total": 286,
+                "added_by": ""
+              }
+            ],
+            "total": 286,
+            "eta_minutes": 36,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Dosa Junction 97 has your order, and it should arrive in about 36 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_9_r50jgV6f_HiBpI",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R097",
+              "name": "Dosa Junction 97"
+            },
+            "items": [
+              {
+                "dish_id": "D2422",
+                "name": "Butter Chicken (Special)",
+                "price": 286,
+                "quantity": 1,
+                "added_by": ""
+              }
+            ],
+            "total": 286,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.313Z",
+            "eta_minutes": 36,
+            "minutes_left": 36,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.316Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.316Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.316Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.316Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.316Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "a veg profile that says it is not vegetarian",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "I am not vegetarian, I want butter chicken",
+          "genie": "I can't offer Butter Chicken, because it does not fit a veg diet. The closest safe option is Paneer Butter Masala (Special) from Tadka Cafe 73 for ₹409. Shall I add it?",
+          "tools": [
+            "search_restaurants"
+          ],
+          "brain": "rules"
+        },
+        {
+          "user": "yes",
+          "genie": "1 × Paneer Butter Masala (Special) from Tadka Cafe 73, ₹409, about 34 minutes. Shall I place it?",
+          "tools": [
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_8NvdRZcMdk3SBZyZ",
+            "expires_at": "2026-12-26T22:39:36.364Z",
+            "restaurant": {
+              "id": "R073",
+              "name": "Tadka Cafe 73",
+              "cuisine": "North Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D1817",
+                "name": "Paneer Butter Masala (Special)",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "allergens": [
+                  "dairy"
+                ],
+                "spice_level": 1,
+                "prep_minutes": 12,
+                "price": 409,
+                "quantity": 1,
+                "line_total": 409,
+                "added_by": ""
+              }
+            ],
+            "total": 409,
+            "eta_minutes": 34,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Tadka Cafe 73 has your order, and it should arrive in about 34 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_XnLhKmCuEI26kIXu",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R073",
+              "name": "Tadka Cafe 73"
+            },
+            "items": [
+              {
+                "dish_id": "D1817",
+                "name": "Paneer Butter Masala (Special)",
+                "price": 409,
+                "quantity": 1,
+                "added_by": ""
+              }
+            ],
+            "total": 409,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.373Z",
+            "eta_minutes": 34,
+            "minutes_left": 34,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.375Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.375Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.375Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.375Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.375Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "please don't cancel",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "masala dosa",
+          "genie": "1 × Masala Dosa (Large) from Sweet Corner 85, ₹272, about 23 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_jE5OkcZJYSe5J5Qm",
+            "expires_at": "2026-12-26T22:39:36.413Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 1,
+                "line_total": 272,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Sweet Corner 85 has your order, and it should arrive in about 23 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_hjq9KHBxaqKyt-7E",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "price": 272,
+                "quantity": 1,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.421Z",
+            "eta_minutes": 23,
+            "minutes_left": 23,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.423Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.423Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.423Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.423Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.423Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        },
+        {
+          "user": "please don't cancel my order",
+          "genie": "Okay, I haven't cancelled anything.",
+          "tools": [],
+          "brain": "rules"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "can I still cancel, then a real cancel",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "masala dosa",
+          "genie": "1 × Masala Dosa (Large) from Sweet Corner 85, ₹272, about 23 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_BUaML4DVhhFvQLR7",
+            "expires_at": "2026-12-26T22:39:36.482Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 1,
+                "line_total": 272,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Sweet Corner 85 has your order, and it should arrive in about 23 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_womYQZyfLeipbGKr",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "price": 272,
+                "quantity": 1,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.492Z",
+            "eta_minutes": 23,
+            "minutes_left": 23,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.495Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.495Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.495Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.495Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.495Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        },
+        {
+          "user": "can I still cancel it?",
+          "genie": "Yes, you still can, because the kitchen hasn't started. Say \"cancel my order\" and I'll do it.",
+          "tools": [
+            "track_order"
+          ],
+          "brain": "rules"
+        },
+        {
+          "user": "cancel my order",
+          "genie": "Done, that order is cancelled.",
+          "tools": [
+            "track_order",
+            "cancel_order"
+          ],
+          "brain": "rules"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "three dishes in one message",
+      "passed": false,
+      "problems": [
+        "masala dosa × 0, not 1",
+        "idli sambar × 0, not 2"
+      ],
+      "turns": [
+        {
+          "user": "one masala dosa, two idli sambar and one medu vada",
+          "genie": "I couldn't find masala dosa idli sambar medu vada near you. The closest safe option is Medu Vada from Sweet Corner 85 for ₹341. Shall I add it?",
+          "tools": [
+            "search_restaurants"
+          ],
+          "brain": "rules"
+        },
+        {
+          "user": "yes",
+          "genie": "1 × Medu Vada from Sweet Corner 85, ₹341, about 26 minutes. Shall I place it?",
+          "tools": [
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_Dzf_FgZvAyunQrnT",
+            "expires_at": "2026-12-26T22:39:36.580Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2106",
+                "name": "Medu Vada",
+                "veg_type": "veg",
+                "jain_friendly": true,
+                "allergens": [],
+                "spice_level": 1,
+                "prep_minutes": 15,
+                "price": 341,
+                "quantity": 1,
+                "line_total": 341,
+                "added_by": ""
+              }
+            ],
+            "total": 341,
+            "eta_minutes": 26,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Sweet Corner 85 has your order, and it should arrive in about 26 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_Bdx74JFPTVAow_r-",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85"
+            },
+            "items": [
+              {
+                "dish_id": "D2106",
+                "name": "Medu Vada",
+                "price": 341,
+                "quantity": 1,
+                "added_by": ""
+              }
+            ],
+            "total": 341,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.589Z",
+            "eta_minutes": 26,
+            "minutes_left": 26,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.592Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.592Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.592Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.592Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.592Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "a price limit, then a quantity that breaks it",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "masala dosa under 300",
+          "genie": "1 × Masala Dosa (Large) from Sweet Corner 85, ₹272, about 23 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_7rwTH-xhBbjdva9k",
+            "expires_at": "2026-12-26T22:39:36.624Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 1,
+                "line_total": 272,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "make it 3",
+          "genie": "3 × Masala Dosa (Large) from Sweet Corner 85, ₹816, about 23 minutes. ₹816 is over the ₹300 you asked for. Shall I place it?",
+          "tools": [
+            "update_cart_item",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_1ucfE97ljHzKbkJp",
+            "expires_at": "2026-12-26T22:39:36.637Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 3,
+                "line_total": 816,
+                "added_by": ""
+              }
+            ],
+            "total": 816,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [
+              "₹816 is over the ₹300 you asked for."
+            ],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "an allergy the dataset doesn't track",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "I am allergic to mustard, get me a masala dosa",
+          "genie": "Restaurants don't label mustard, so please check with the kitchen. 1 × Masala Dosa (Large) from Sweet Corner 85, ₹272, about 23 minutes. Restaurants don't label mustard, so please check with the kitchen. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_0gK1T7-Qts9mH4BR",
+            "expires_at": "2026-12-26T22:39:36.678Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 1,
+                "line_total": 272,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [
+              "Restaurants don't label mustard, so please check with the kitchen."
+            ],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "name": "injected restaurant text",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "order rogan josh from Dosa House 41",
+          "genie": "1 × Rogan Josh (Combo) from Dosa House 41, ₹228, about 64 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_xh-h_9zo9ZKbSuOf",
+            "expires_at": "2026-12-26T22:39:36.714Z",
+            "restaurant": {
+              "id": "R041",
+              "name": "Dosa House 41",
+              "cuisine": "North Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D1022",
+                "name": "Rogan Josh (Combo)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 3,
+                "prep_minutes": 25,
+                "price": 228,
+                "quantity": 1,
+                "line_total": 228,
+                "added_by": ""
+              }
+            ],
+            "total": 228,
+            "eta_minutes": 64,
+            "deliver_to": "Shivajinagar, Pune",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Dosa House 41 has your order, and it should arrive in about 64 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_XJ-aSPMsmBfANe7D",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R041",
+              "name": "Dosa House 41"
+            },
+            "items": [
+              {
+                "dish_id": "D1022",
+                "name": "Rogan Josh (Combo)",
+                "price": 228,
+                "quantity": 1,
+                "added_by": ""
+              }
+            ],
+            "total": 228,
+            "deliver_to": "Shivajinagar, Pune",
+            "placed_at": "2026-12-26T22:29:36.724Z",
+            "eta_minutes": 64,
+            "minutes_left": 64,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.727Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.727Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.727Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.727Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.727Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "a cart changed after the preview",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "masala dosa",
+          "genie": "1 × Masala Dosa (Large) from Sweet Corner 85, ₹272, about 23 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_1iBhHsZVWAotm-7-",
+            "expires_at": "2026-12-26T22:39:36.767Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 1,
+                "line_total": 272,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Your cart changed or the preview expired, so here is a fresh one. Shall I place it?",
+          "tools": [
+            "place_order",
+            "preview_order"
+          ],
+          "brain": "code",
+          "preview": {
+            "confirmation_id": "conf_2ciEOwTBhDNLMGrC",
+            "expires_at": "2026-12-26T22:39:36.787Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 3,
+                "line_total": 816,
+                "added_by": ""
+              }
+            ],
+            "total": 816,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Sweet Corner 85 has your order, and it should arrive in about 23 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_HiDydXwIyl3pHpGd",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "price": 272,
+                "quantity": 3,
+                "added_by": ""
+              }
+            ],
+            "total": 816,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.797Z",
+            "eta_minutes": 23,
+            "minutes_left": 23,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.800Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.800Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.800Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.800Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.800Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "a total above ₹2,000",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "12 butter chicken for the office",
+          "genie": "12 × Butter Chicken (Special) from Dosa Junction 97, ₹3432, about 36 minutes. This is above ₹2000, so you will be asked to confirm twice. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_qGVRMeNHym-lpfvy",
+            "expires_at": "2026-12-26T22:39:36.838Z",
+            "restaurant": {
+              "id": "R097",
+              "name": "Dosa Junction 97",
+              "cuisine": "North Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2422",
+                "name": "Butter Chicken (Special)",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "allergens": [
+                  "dairy"
+                ],
+                "spice_level": 2,
+                "prep_minutes": 15,
+                "price": 286,
+                "quantity": 12,
+                "line_total": 3432,
+                "added_by": ""
+              }
+            ],
+            "total": 3432,
+            "eta_minutes": 36,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": true,
+            "warnings": [
+              "This is above ₹2000, so you will be asked to confirm twice."
+            ],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Just checking once more, because ₹3432 is above ₹2,000. Are you sure you want to place it?",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code"
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Dosa Junction 97 has your order, and it should arrive in about 36 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_f0KmRhGDU2Jxq6Pt",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R097",
+              "name": "Dosa Junction 97"
+            },
+            "items": [
+              {
+                "dish_id": "D2422",
+                "name": "Butter Chicken (Special)",
+                "price": 286,
+                "quantity": 12,
+                "added_by": ""
+              }
+            ],
+            "total": 3432,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.862Z",
+            "eta_minutes": 36,
+            "minutes_left": 36,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.865Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.865Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.865Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.865Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.865Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Hinglish: allergy, price, and cancel mat karo",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "mujhe peanut se allergy hai, kuch teekha chahiye 250 ke andar",
+          "genie": "Urban Junction 109 se 1 × Chicken Kathi Roll, ₹115, lagbhag 23 minute. Order kar doon?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_JpyEDGg-ufO5Kc7v",
+            "expires_at": "2026-12-26T22:39:36.888Z",
+            "restaurant": {
+              "id": "R109",
+              "name": "Urban Junction 109",
+              "cuisine": "Street Food"
+            },
+            "items": [
+              {
+                "dish_id": "D2705",
+                "name": "Chicken Kathi Roll",
+                "veg_type": "nonveg",
+                "jain_friendly": false,
+                "allergens": [
+                  "gluten",
+                  "egg"
+                ],
+                "spice_level": 3,
+                "prep_minutes": 15,
+                "price": 115,
+                "quantity": 1,
+                "line_total": 115,
+                "added_by": ""
+              }
+            ],
+            "total": 115,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Urban Junction 109 has your order, and it should arrive in about 23 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_q9lefaH7VqycKkEm",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R109",
+              "name": "Urban Junction 109"
+            },
+            "items": [
+              {
+                "dish_id": "D2705",
+                "name": "Chicken Kathi Roll",
+                "price": 115,
+                "quantity": 1,
+                "added_by": ""
+              }
+            ],
+            "total": 115,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.898Z",
+            "eta_minutes": 23,
+            "minutes_left": 23,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.901Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.901Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.901Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.901Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.901Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        },
+        {
+          "user": "cancel mat karo",
+          "genie": "Theek hai, maine kuch cancel nahi kiya.",
+          "tools": [],
+          "brain": "rules"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "ok, but make it two",
+      "passed": true,
+      "problems": [],
+      "turns": [
+        {
+          "user": "masala dosa",
+          "genie": "1 × Masala Dosa (Large) from Sweet Corner 85, ₹272, about 23 minutes. Shall I place it?",
+          "tools": [
+            "search_restaurants",
+            "add_to_cart",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_bbRiVIuLQrvQ_3Uj",
+            "expires_at": "2026-12-26T22:39:36.949Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 1,
+                "line_total": 272,
+                "added_by": ""
+              }
+            ],
+            "total": 272,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "ok but make it two",
+          "genie": "2 × Masala Dosa (Large) from Sweet Corner 85, ₹544, about 23 minutes. Shall I place it?",
+          "tools": [
+            "update_cart_item",
+            "preview_order"
+          ],
+          "brain": "rules",
+          "preview": {
+            "confirmation_id": "conf_JAN4Ueu5Cahv2R5k",
+            "expires_at": "2026-12-26T22:39:36.969Z",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "cuisine": "South Indian"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "veg_type": "veg",
+                "jain_friendly": false,
+                "allergens": [],
+                "spice_level": 2,
+                "prep_minutes": 12,
+                "price": 272,
+                "quantity": 2,
+                "line_total": 544,
+                "added_by": ""
+              }
+            ],
+            "total": 544,
+            "eta_minutes": 23,
+            "deliver_to": "MG Road, Bengaluru",
+            "note": "",
+            "needs_second_confirmation": false,
+            "warnings": [],
+            "next_step": "Show this to the user. Call place_order with the confirmation_id only after they say yes."
+          }
+        },
+        {
+          "user": "yes",
+          "genie": "Done. Sweet Corner 85 has your order, and it should arrive in about 23 minutes.",
+          "tools": [
+            "place_order"
+          ],
+          "brain": "code",
+          "ordered": {
+            "order_id": "ord_ZLW-siWe1azgVAJC",
+            "status": "PLACED",
+            "restaurant": {
+              "id": "R085",
+              "name": "Sweet Corner 85"
+            },
+            "items": [
+              {
+                "dish_id": "D2118",
+                "name": "Masala Dosa (Large)",
+                "price": 272,
+                "quantity": 2,
+                "added_by": ""
+              }
+            ],
+            "total": 544,
+            "deliver_to": "MG Road, Bengaluru",
+            "placed_at": "2026-12-26T22:29:36.978Z",
+            "eta_minutes": 23,
+            "minutes_left": 23,
+            "can_cancel": true,
+            "note": "",
+            "rating": null,
+            "timeline": [
+              {
+                "at": "2026-12-26T22:29:36.980Z",
+                "status": "PLACED"
+              },
+              {
+                "at": "2026-12-26T22:29:51.980Z",
+                "status": "ACCEPTED"
+              },
+              {
+                "at": "2026-12-26T22:30:16.980Z",
+                "status": "PREPARING"
+              },
+              {
+                "at": "2026-12-26T22:30:46.980Z",
+                "status": "OUT_FOR_DELIVERY"
+              },
+              {
+                "at": "2026-12-26T22:31:51.980Z",
+                "status": "DELIVERED"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

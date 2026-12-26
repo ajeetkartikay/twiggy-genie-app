@@ -26,6 +26,8 @@ it("says the dish, the kitchen, the total and the time before it asks for a yes"
   const text = spoken("Here is your preview. Shall I place it?", preview);
   for (const part of ["2 Masala Dosa", "Dosa Corner 3", "1,240", "31 minutes", "Say yes"]) expect(text).toContain(part);
   expect(text).not.toContain("Shall I place it");
+  const over = "₹1240 is over your usual budget of ₹800.";
+  expect(spoken(`Two dosas. ${over} Shall I place it?`, { ...preview, warnings: [over] }).split(over)).toHaveLength(2); // said once
   expect(spoken("I have added it. Please say yes to preview the order.", preview).match(/say yes/gi)).toHaveLength(1);
   expect(spoken("Yeh raha aapka preview. Order kar doon?", preview)).toContain("haan boliye");
 });

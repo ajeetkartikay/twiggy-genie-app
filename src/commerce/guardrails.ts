@@ -68,7 +68,7 @@ export function safetyProblems(dish: DishFacts, eater: Eater): string[] {
   const problems = dish.allergens
     .filter((allergen) => eater.allergens.includes(allergen))
     .map((allergen) => `contains ${allergen.replace("_", " ")}`);
-  // The dataset doesn't label fish, but "Fish Curry" says it in the name.
+  // The dataset doesn't label fish, but "Fish Fry" says it in the name.
   for (const name of untrackedAllergens(eater.allergens)) {
     if (dish.name.toLowerCase().includes(name.replace(/s$/, "").replaceAll("_", " "))) problems.push(`contains ${name.replaceAll("_", " ")}`);
   }

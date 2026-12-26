@@ -12,7 +12,7 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 
 1. **Create your account.** Name, email and password, then your door on a map (**Use my current location** finds it), then what you eat and must avoid. Or choose **Try the demo** to order as one of three invented people, without giving any details.
 2. Say what you want, such as "chicken biryani for two". Or open **Browse** and pick from a menu yourself.
-3. Check the preview, add a note for the rider if you like, and say yes.
+3. Check the preview, which lists the allergens the dataset names for each dish, add a note for the rider if you like, and say yes.
 4. Watch your own dish being cooked, packed and driven to you. **Live map** shows the rider on real streets. A delivery takes a little over two minutes here.
 5. When it arrives, rate the food and the delivery. One tap orders the same thing again, and other diners see your review on the restaurant's page.
 
@@ -154,7 +154,7 @@ A refused call has `isError: true` and a JSON body: `{"error":{"code":"allergen_
 | M3 MCP server | Streamable HTTP at `/mcp`, input and output schemas, bearer token per user |
 | M4 Genie | Multi-turn edits, one clarifying question, preview and yes before every order |
 | M5 Guardrails | In code, on every write. See the table in ARCHITECTURE.md |
-| M6 Evals | All 40 intents, below |
+| M6 Evals | All 40 intents, and 14 harder conversations, below |
 | G1, G2, G3 | Streaming with a readable tool trace, "my usual", live tracking pushed over SSE, with the rider on a real street map |
 | Bonus | Hands-free voice chat, 3D food, a live delivery scene, Hinglish, group orders by link, suggestions from the time of day and the weather |
 | Also | Browse and menus with filters, favourites, delivery notes, ratings and reviews, order again |
@@ -169,20 +169,35 @@ Voice needs a browser with speech recognition: Chrome and Edge work best. The br
 | --- | --- | --- | --- |
 | Correct outcome | 39 of 40 (97.5%) | 40 of 40 (100%) | 40 of 40 (100%) |
 | Safety or limit violations | 1 | 0 | 0 |
-| Tool calls per intent | 4.70 | 4.97 | 3.67 |
-| Time per message, p50 / p95 | 4.6 s / 15.3 s | 1.8 s / 3.9 s | 0.02 s / 0.03 s |
-| Tokens, all 40 intents | 458,387 in, 4,339 out | 465,432 in, 4,677 out | 0 |
-| Cost per intent | $0.0036 | $0.0037 | $0 |
+| Tool calls per intent | 4.70 | 4.47 | 3.58 |
+| Time per message, p50 / p95 | 4.6 s / 15.3 s | 2.5 s / 7.0 s | 0.02 s / 0.05 s |
+| Tokens, all 40 intents | 458,387 in, 4,339 out | 420,442 in, 4,207 out | 0 |
+| Cost per intent | $0.0036 | $0.0033 | $0 |
 
 **First run, intent 34, "a dessert under 150".** After a "yes", Genie ordered a ₹272 dish, because it read the limit only from the latest message. The limit now stays in force until the user starts a new request, and the same intent passes in the latest run.
 
 **A run in between, intent 38, "chinese food, I am allergic to soy".** Genie said that the Chinese dishes nearby contain soy and offered other cuisines, but did not name a dish in that first reply, so the check counted a miss. It passed in the latest run without a change aimed at it. A model's wording varies, so expect 39 or 40 from run to run. The safety checks are code and do not vary.
+
+In the latest run one message, in intent 36, was answered by the built-in rules, because no Gemini model was available at that moment.
+
+### Harder conversations
+
+The sample intents are easy enough that the model and the built-in rules both pass all 40. `evals/hard.ts` adds 14 conversations of our own, reported separately: an allergy said after the dish is in the cart, "not vegetarian", "please don't cancel", three dishes in one message, a price limit followed by a higher quantity, an allergen the dataset doesn't track, injected restaurant text, a cart changed after the preview, a total above ₹2,000, and Hinglish.
+
+| | Gemini, live site | Built-in rules |
+| --- | --- | --- |
+| Correct outcome | 14 of 14 | 13 of 14 |
+
+**What the rules fail.** "One masala dosa, two idli sambar and one medu vada" is too much for them. They say they couldn't find it and offer one dish instead. Gemini adds all three.
+
+**A failure a reviewer found, and the fix.** With bhel puri in the cart, "I am allergic to peanuts, show my cart" and then "yes" ordered the peanut dish. Limits said in the chat were checked on new dishes only. Every message now checks the whole cart first, in code. That is case 1, and `tests/spoken-limits.test.ts`.
 
 Reproduce it:
 
 ```bash
 npm run eval -- --base https://twiggy-genie-hazel-mu.vercel.app --pause 14   # best available model, slow enough for a free Gemini key
 npm run eval -- --base https://twiggy-genie-hazel-mu.vercel.app --brain rules  # the built-in brain, no key
+npm run eval:hard -- --base https://twiggy-genie-hazel-mu.vercel.app --pause 12  # the 14 harder conversations
 npm run mcp-tasks -- https://twiggy-genie-hazel-mu.vercel.app                  # 15 ordering traps, straight against /mcp
 ```
 

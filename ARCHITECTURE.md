@@ -72,17 +72,22 @@ sequenceDiagram
 One turn in `src/agent/genie.ts`:
 
 1. `understand.ts` reads the hard facts from the message: price, time, allergens, quantity, a plain yes or no. English and Hinglish.
-2. If the last message was a preview and this one is a plain yes, code calls `place_order`. No model is involved.
-3. `decide.ts` decides whether to ask. It asks only when:
+2. Code checks every dish in the cart against the profile and everything said in this chat. An allergy can be mentioned after the dish was added, so unsafe dishes come out here, with the reason, and the old preview is dropped. This runs before anything can be ordered.
+3. If the last message was a preview and this one is a plain yes, code calls `place_order`. No model is involved.
+4. `decide.ts` decides whether to ask. It asks only when:
    - an edit has nothing to edit ("make it two" with an empty cart), or could mean several dishes;
    - the message names no dish, cuisine, taste, meal, price, time or restaurant ("something nice").
    It never asks twice in a row. "Surprise me" counts as an answer.
-4. Otherwise a model works with the tools. It gets every MCP tool except `place_order`.
-5. If the cart changed, code runs `preview_order`, whether or not the model remembered to.
+5. Otherwise a model works with the tools. It gets every MCP tool except `place_order`.
+6. If the cart changed, code runs `preview_order`, whether or not the model remembered to.
 
 **Why act by default.** A preview always follows, so a wrong guess costs one message and no money. A needless question costs a message every time.
 
 **A yes answers only the message right before it.** If the talk moves on, a later yes gets a fresh preview.
+
+**"Not" and "don't" are read by code.** "I am not vegetarian" takes back a diet said in the chat, never the one in the profile. Only a clear request cancels an order: "please don't cancel" keeps it, and "can I still cancel it?" gets an answer. The gate refuses `cancel_order` otherwise, even if a model asks for it.
+
+**A new chat forgets what was said.** That includes allergies, so the app first offers to save them to the profile. The cart stays.
 
 ### Models and fallback
 
@@ -94,6 +99,7 @@ Genie tries the models in `GENIE_MODELS` in order. When one is busy or out of qu
 | --- | --- | --- |
 | Text filter | `commerce/untrusted.ts` | Injected sentences never reach a model or a client. |
 | Safe search | `commerce/catalog.ts` | Unsafe dishes are left out, with the reason. |
+| Cart check, chat only | `agent/genie.ts` | Dishes that became unsafe after they were added: "I am allergic to peanuts" said when the bhel puri is already in the cart. |
 | Tool gate, chat only | `agent/gate.ts` | Limits said out loud ("no dairy", "under 300"), cancelling without being asked, placing an order. |
 | Write checks | `commerce/guardrails.ts` | Allergens, diet, closed kitchens and other cities, on add, preview and place. |
 | Confirmation | `commerce/orders.ts` | Any order without a preview, and any order above ₹2,000 without a second yes. |
@@ -167,6 +173,6 @@ The canvas lies behind the page. A page element, the slot, says where the plate 
 - The rider is simulated, and there is no payment.
 - There is no password reset yet, because that needs an email service. Emails are not verified either.
 - MCP clients use a bearer token. OAuth sign-in would let people connect from claude.ai without copying one.
-- The dataset tracks seven allergens. For any other, Genie warns that it can't check.
+- The dataset tracks seven allergens. For any other, such as mustard, Genie warns that it can't check, and avoids only dishes that carry the word in their name, such as "Fish Fry".
 - Friends in a group order are identified by the name they type.
 - Weather suggestions depend on Open-Meteo, and quietly fall back to the time of day.

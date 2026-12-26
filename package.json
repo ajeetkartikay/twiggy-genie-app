@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "tsx evals/run.ts",
+    "eval:hard": "tsx evals/hard.ts",
     "mcp-tasks": "tsx evals/mcp-tasks.ts"
   },
   "dependencies": {
