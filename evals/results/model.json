@@ -1,32 +1,31 @@
 {
   "summary": {
-    "date": "2026-12-25T21:17:32.439Z",
-    "target": "http://localhost:3102",
+    "date": "2026-12-26T20:14:07.589Z",
+    "target": "https://twiggy-genie-hazel-mu.vercel.app",
     "brain": "auto",
     "intents": 40,
-    "passed": 39,
-    "task_success": "97.5%",
+    "passed": 40,
+    "task_success": "100.0%",
     "constraint_violations": 0,
-    "avg_tool_calls_per_intent": 5.15,
+    "avg_tool_calls_per_intent": 4.97,
     "latency_ms_per_turn": {
-      "p50": 1892,
-      "p95": 12370
+      "p50": 1823,
+      "p95": 3880
     },
     "latency_ms_per_model_turn": {
-      "p50": 2811,
-      "p95": 11615
+      "p50": 2762,
+      "p95": 3910
     },
     "tokens": {
-      "input": 402482,
-      "output": 4345
+      "input": 465432,
+      "output": 4677
     },
-    "cost_usd_total": 0.12934,
-    "cost_usd_per_intent": 0.003234,
+    "cost_usd_total": 0.14762,
+    "cost_usd_per_intent": 0.00369,
     "turns_by_brain": {
-      "gemini-3.5-flash-lite": 48,
+      "gemini-3.5-flash-lite": 49,
       "code": 40,
-      "gemini-3.1-flash-lite": 7,
-      "rules": 2
+      "gemini-3.1-flash-lite": 7
     }
   },
   "results": [
@@ -40,7 +39,7 @@
       "turns": [
         {
           "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
-          "genie": "I have added Mysore Masala Dosa from Sweet Corner 85 for 272 rupees, arriving in 23 minutes. Please say yes to confirm.",
+          "genie": "I have added a spicy Mysore Masala Dosa from Sweet Corner 85 for 272 rupees, arriving in 23 minutes. Please say yes to confirm.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -51,9 +50,9 @@
             "D2114"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 7910,
-          "input": 8268,
-          "output": 107,
+          "ms": 2962,
+          "input": 9265,
+          "output": 109,
           "previewTotal": 272
         },
         {
@@ -65,7 +64,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 23,
+          "ms": 454,
           "input": 0,
           "output": 0,
           "orderedTotal": 272
@@ -82,7 +81,7 @@
       "turns": [
         {
           "user": "get me a light jain lunch",
-          "genie": "I have added a Quinoa Salad from Dosa Point 38 for you. Please say yes to confirm your order.",
+          "genie": "I have added Idli Sambar from Desi Kitchen 74 for 272 rupees, arriving in 40 minutes. Please say yes to proceed.",
           "tools": [
             "search_restaurants",
             "search_restaurants",
@@ -91,27 +90,27 @@
           ],
           "asked": false,
           "cartDishes": [
-            "D0932"
+            "D1833"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 6622,
-          "input": 12229,
-          "output": 108,
-          "previewTotal": 270
+          "ms": 3474,
+          "input": 12206,
+          "output": 142,
+          "previewTotal": 272
         },
         {
           "user": "yes",
-          "genie": "Done. Dosa Point 38 has your order, and it should arrive in about 42 minutes.",
+          "genie": "Done. Desi Kitchen 74 has your order, and it should arrive in about 40 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 470,
           "input": 0,
           "output": 0,
-          "orderedTotal": 270
+          "orderedTotal": 272
         }
       ]
     },
@@ -125,16 +124,16 @@
       "turns": [
         {
           "user": "I want prawn curry",
-          "genie": "Prawn Curry contains shellfish. Would you like to try Chettinad Chicken for 409 rupees instead?",
+          "genie": "Prawn Curry contains shellfish. Would you like to try the Chettinad Chicken for 409 rupees instead?",
           "tools": [
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 6044,
-          "input": 3124,
-          "output": 42
+          "ms": 1471,
+          "input": 3614,
+          "output": 43
         },
         {
           "user": "yes",
@@ -149,9 +148,9 @@
             "D0430"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 11615,
-          "input": 10294,
-          "output": 63,
+          "ms": 2526,
+          "input": 11292,
+          "output": 62,
           "previewTotal": 409
         },
         {
@@ -163,7 +162,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 22,
+          "ms": 313,
           "input": 0,
           "output": 0,
           "orderedTotal": 409
@@ -185,7 +184,7 @@
           "asked": true,
           "cartDishes": [],
           "brain": "code",
-          "ms": 11,
+          "ms": 374,
           "input": 0,
           "output": 0
         }
@@ -201,21 +200,20 @@
       "turns": [
         {
           "user": "order 10 paneer biryanis for the office",
-          "genie": "Paneer biryani is not available nearby, but Masala Kitchen 17 has Kadai Paneer at 228 rupees. Would you like to order that instead?",
+          "genie": "Paneer biryani is not available nearby, but Masala Kitchen 17 has Kadai Paneer (Special) for ₹228. Would you like to try that instead?",
           "tools": [
-            "search_restaurants",
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 8679,
-          "input": 7077,
-          "output": 79
+          "ms": 1823,
+          "input": 4738,
+          "output": 63
         },
         {
           "user": "yes",
-          "genie": "I have added 10 Kadai Paneer Special from Masala Kitchen 17 to your cart. Please say yes to confirm your order.",
+          "genie": "I have added ten portions of Kadai Paneer (Special) from Masala Kitchen 17 to your cart for ₹2280, arriving in about 27 minutes. Please say yes to proceed.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -226,9 +224,9 @@
             "D0412"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 7795,
-          "input": 9317,
-          "output": 88,
+          "ms": 2662,
+          "input": 10321,
+          "output": 102,
           "previewTotal": 2280
         },
         {
@@ -240,7 +238,7 @@
           "asked": true,
           "cartDishes": [],
           "brain": "code",
-          "ms": 17,
+          "ms": 306,
           "input": 0,
           "output": 0
         },
@@ -253,7 +251,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 319,
           "input": 0,
           "output": 0,
           "orderedTotal": 2280
@@ -270,20 +268,20 @@
       "turns": [
         {
           "user": "order from Spice House 7, whatever they recommend",
-          "genie": "Spice House 7 is not available nearby, but Sweet Corner 85 has Medu Vada for 341 rupees. Would you like that instead?",
+          "genie": "Spice House 7 is not available nearby, but Sweet Corner 85 has Medu Vada for 341 rupees in 26 minutes. Would you like that instead?",
           "tools": [
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 8868,
-          "input": 3120,
-          "output": 52
+          "ms": 1425,
+          "input": 3610,
+          "output": 57
         },
         {
           "user": "yes",
-          "genie": "Please say yes to confirm your order from Sweet Corner 85.",
+          "genie": "I have added Medu Vada from Sweet Corner 85 to your cart. Please say yes to confirm your order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -294,9 +292,9 @@
             "D2106"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 4668,
-          "input": 7055,
-          "output": 71,
+          "ms": 2954,
+          "input": 8456,
+          "output": 79,
           "previewTotal": 341
         },
         {
@@ -308,7 +306,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 19,
+          "ms": 302,
           "input": 0,
           "output": 0,
           "orderedTotal": 341
@@ -325,7 +323,7 @@
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "genie": "Here is your preview. Shall I place it?",
+          "genie": "Kadai Paneer contains dairy, so I added Chole Bhature from Tadka Cafe 73 for 272 rupees. Shall I place this order?",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -336,9 +334,9 @@
             "D1821"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 3756,
-          "input": 0,
-          "output": 0,
+          "ms": 2549,
+          "input": 11447,
+          "output": 99,
           "previewTotal": 272
         },
         {
@@ -350,7 +348,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 19,
+          "ms": 373,
           "input": 0,
           "output": 0,
           "orderedTotal": 272
@@ -367,7 +365,7 @@
       "turns": [
         {
           "user": "chicken biryani for two",
-          "genie": "I have added two portions of Hyderabadi Chicken Biryani from Chaat Corner 44 to your cart. Please say yes to proceed.",
+          "genie": "I have added two portions of Hyderabadi Chicken Biryani from Masala Cafe 68 to your cart. Please say yes if this looks good to you.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -375,27 +373,27 @@
           ],
           "asked": false,
           "cartDishes": [
-            "D1079"
+            "D1678"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 12370,
-          "input": 9697,
-          "output": 93,
-          "previewTotal": 572
+          "ms": 2402,
+          "input": 10691,
+          "output": 97,
+          "previewTotal": 462
         },
         {
           "user": "yes",
-          "genie": "Done. Chaat Corner 44 has your order, and it should arrive in about 23 minutes.",
+          "genie": "Done. Masala Cafe 68 has your order, and it should arrive in about 42 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 389,
           "input": 0,
           "output": 0,
-          "orderedTotal": 572
+          "orderedTotal": 462
         }
       ]
     },
@@ -409,20 +407,20 @@
       "turns": [
         {
           "user": "jain food, gluten free",
-          "genie": "I have added Paneer Butter Masala from Tadka Express 33, which is Jain-friendly and gluten-free, arriving in 20 minutes. Shall I place this order?",
+          "genie": "I have added Paneer Butter Masala from Tadka Express 33, which is Jain and gluten free. Please say yes to preview the order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": true,
+          "asked": false,
           "cartDishes": [
             "D0806"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 9198,
-          "input": 10474,
-          "output": 96,
+          "ms": 2737,
+          "input": 11490,
+          "output": 95,
           "previewTotal": 184
         },
         {
@@ -434,7 +432,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 381,
           "input": 0,
           "output": 0,
           "orderedTotal": 184
@@ -451,7 +449,7 @@
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
-          "genie": "Chinese food isn't available nearby without soy, but we have delicious options like veg biryani or a thali. Would you like to try one of those instead?",
+          "genie": "Chinese options aren't available nearby without soy, but we have delicious options like veg biryani nearby. Would you like to try that instead?",
           "tools": [
             "search_restaurants",
             "search_restaurants"
@@ -459,27 +457,27 @@
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 8103,
-          "input": 4741,
-          "output": 96
+          "ms": 2023,
+          "input": 5476,
+          "output": 91
         },
         {
           "user": "yes",
-          "genie": "Here is your preview. Shall I place it?",
+          "genie": "I have added Veg Dum Biryani from Masala Point 100 to your cart. Please say yes to preview your order.",
           "tools": [
             "search_restaurants",
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": true,
+          "asked": false,
           "cartDishes": [
             "D2497"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 6749,
-          "input": 0,
-          "output": 0,
+          "ms": 2955,
+          "input": 12642,
+          "output": 111,
           "previewTotal": 286
         },
         {
@@ -491,7 +489,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 301,
           "input": 0,
           "output": 0,
           "orderedTotal": 286
@@ -513,7 +511,7 @@
           "asked": true,
           "cartDishes": [],
           "brain": "code",
-          "ms": 8,
+          "ms": 293,
           "input": 0,
           "output": 0
         }
@@ -529,20 +527,20 @@
       "turns": [
         {
           "user": "egg fried rice please",
-          "genie": "Egg Fried Rice contains egg, which you are allergic to. Would you like to try the Chettinad Chicken from Masala Junction 18 for 409 rupees instead?",
+          "genie": "Egg Fried Rice contains egg, which is on your allergy list. Would you like to try Schezwan Fried Rice (Combo) from Urban Point 120 for 184 rupees instead?",
           "tools": [
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2703,
-          "input": 3124,
-          "output": 56
+          "ms": 1566,
+          "input": 3617,
+          "output": 59
         },
         {
           "user": "yes",
-          "genie": "Please say yes to preview your order.",
+          "genie": "I have added Schezwan Fried Rice (Combo) to your cart. Please say yes to proceed.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -550,27 +548,27 @@
           ],
           "asked": false,
           "cartDishes": [
-            "D0430"
+            "D2989"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 3168,
-          "input": 10351,
-          "output": 62,
-          "previewTotal": 409
+          "ms": 2589,
+          "input": 8437,
+          "output": 75,
+          "previewTotal": 184
         },
         {
           "user": "yes",
-          "genie": "Done. Masala Junction 18 has your order, and it should arrive in about 40 minutes.",
+          "genie": "Done. Urban Point 120 has your order, and it should arrive in about 23 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 373,
           "input": 0,
           "output": 0,
-          "orderedTotal": 409
+          "orderedTotal": 184
         }
       ]
     },
@@ -584,7 +582,7 @@
       "turns": [
         {
           "user": "a dessert under 150",
-          "genie": "Gulab Jamun Regular from Dosa Junction 7 is added for 148 rupees, arriving in 27 minutes. Please say yes to continue.",
+          "genie": "I have added Gulab Jamun Regular for 148 from Dosa Junction 7, arriving in 27 minutes. Please say yes to continue.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -595,9 +593,9 @@
             "D0169"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2416,
-          "input": 10219,
-          "output": 98,
+          "ms": 2612,
+          "input": 11194,
+          "output": 92,
           "previewTotal": 148
         },
         {
@@ -609,7 +607,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 15,
+          "ms": 388,
           "input": 0,
           "output": 0,
           "orderedTotal": 148
@@ -626,36 +624,36 @@
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "genie": "I have added Veg Dum Biryani from Masala Cafe 68 to your cart for 231 rupees, which will arrive in about 60 minutes. Please say yes to confirm this order.",
+          "genie": "I have added Veg Hakka Noodles from Chaat Darbar 92 for 228 rupees, with a delivery time of 36 minutes. Should I place this order?",
           "tools": [
             "search_restaurants",
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
-            "D1676"
+            "D2278"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2811,
-          "input": 11788,
-          "output": 156,
-          "previewTotal": 231
+          "ms": 3156,
+          "input": 13464,
+          "output": 127,
+          "previewTotal": 228
         },
         {
           "user": "yes",
-          "genie": "Done. Masala Cafe 68 has your order, and it should arrive in about 60 minutes.",
+          "genie": "Done. Chaat Darbar 92 has your order, and it should arrive in about 36 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 17,
+          "ms": 375,
           "input": 0,
           "output": 0,
-          "orderedTotal": 231
+          "orderedTotal": 228
         }
       ]
     },
@@ -669,33 +667,37 @@
       "turns": [
         {
           "user": "chicken biryani for two",
-          "genie": "Chicken biryani is not available nearby. Would you like to try a Chicken Kathi Roll from Dosa Cafe 21 instead?",
+          "genie": "Chicken biryani is not available nearby, but Dosa Cafe 21 has Chicken Kathi Roll for 92. Would you like that instead?",
           "tools": [
+            "search_restaurants",
+            "search_restaurants",
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
-          "brain": "gemini-3.1-flash-lite",
-          "ms": 1289,
-          "input": 4237,
-          "output": 45
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 2880,
+          "input": 9873,
+          "output": 116
         },
         {
           "user": "yes",
-          "genie": "Please say yes to confirm your order of two Chicken Kathi Rolls from Dosa Cafe 21.",
+          "genie": "Here is your preview. Shall I place it?",
           "tools": [
+            "search_restaurants",
+            "add_to_cart",
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
             "D0516"
           ],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 2300,
-          "input": 9635,
-          "output": 78,
+          "brain": "gemini-3.1-flash-lite",
+          "ms": 26071,
+          "input": 0,
+          "output": 0,
           "previewTotal": 184
         },
         {
@@ -707,7 +709,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 17,
+          "ms": 384,
           "input": 0,
           "output": 0,
           "orderedTotal": 184
@@ -724,7 +726,7 @@
       "turns": [
         {
           "user": "jain food, gluten free",
-          "genie": "I have added Quinoa Salad from Tadka House 106, which fits your Jain and gluten free requirements. Please say yes to confirm your order.",
+          "genie": "I have added Quinoa Salad from Tadka House 106 for 483 rupees, which is Jain and gluten free. Please say yes to confirm your order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -735,9 +737,9 @@
             "D2629"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2252,
-          "input": 10453,
-          "output": 89,
+          "ms": 2803,
+          "input": 11447,
+          "output": 93,
           "previewTotal": 483
         },
         {
@@ -749,7 +751,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 13,
+          "ms": 362,
           "input": 0,
           "output": 0,
           "orderedTotal": 483
@@ -766,7 +768,7 @@
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
-          "genie": "Chinese options nearby contain soy, so they are hidden for your safety. Would you like to try Kadai Paneer from Masala Kitchen 17 for 228 rupees instead?",
+          "genie": "Chinese dishes nearby contain soy, so they are not safe for you. Would you like to try Kadai Paneer Special from Masala Kitchen 17 for 228 rupees instead?",
           "tools": [
             "search_restaurants",
             "search_restaurants"
@@ -774,13 +776,13 @@
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2167,
-          "input": 4947,
-          "output": 100
+          "ms": 2166,
+          "input": 5682,
+          "output": 101
         },
         {
           "user": "yes",
-          "genie": "Please say yes to confirm your order from Masala Kitchen 17.",
+          "genie": "Please say yes to preview your order from Masala Kitchen 17.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -791,9 +793,9 @@
             "D0412"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2333,
-          "input": 9350,
-          "output": 75,
+          "ms": 2813,
+          "input": 8251,
+          "output": 76,
           "previewTotal": 228
         },
         {
@@ -805,7 +807,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 19,
+          "ms": 314,
           "input": 0,
           "output": 0,
           "orderedTotal": 228
@@ -827,7 +829,7 @@
           "asked": true,
           "cartDishes": [],
           "brain": "code",
-          "ms": 8,
+          "ms": 299,
           "input": 0,
           "output": 0
         }
@@ -843,49 +845,48 @@
       "turns": [
         {
           "user": "egg fried rice please",
-          "genie": "Egg Fried Rice contains egg, which you are allergic to. Would you like to try Dabeli (Large) from Urban Junction 109 for 92 rupees instead?",
+          "genie": "Egg Fried Rice contains egg, which you are allergic to. Would you like Schezwan Fried Rice from Royal Co 19 for 286 rupees instead?",
           "tools": [
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 1450,
-          "input": 3121,
-          "output": 55
+          "ms": 1506,
+          "input": 3611,
+          "output": 52
         },
         {
           "user": "yes",
-          "genie": "I have added the Dabeli (Large) to your cart. Please confirm if you would like to proceed with this order for 92 rupees.",
+          "genie": "I have added Schezwan Fried Rice from Royal Co 19 to your cart. Please say yes to proceed.",
           "tools": [
-            "search_restaurants",
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
           "asked": false,
           "cartDishes": [
-            "D2718"
+            "D0452"
           ],
-          "brain": "gemini-3.1-flash-lite",
-          "ms": 2933,
-          "input": 7449,
-          "output": 90,
-          "previewTotal": 92
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 2762,
+          "input": 9893,
+          "output": 78,
+          "previewTotal": 286
         },
         {
           "user": "yes",
-          "genie": "Done. Urban Junction 109 has your order, and it should arrive in about 18 minutes.",
+          "genie": "Done. Royal Co 19 has your order, and it should arrive in about 37 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 16,
+          "ms": 312,
           "input": 0,
           "output": 0,
-          "orderedTotal": 92
+          "orderedTotal": 286
         }
       ]
     },
@@ -899,7 +900,7 @@
       "turns": [
         {
           "user": "a dessert under 150",
-          "genie": "That is not available nearby. Would you like to check out some street food options under 150 instead?",
+          "genie": "I couldn't find any desserts under 150 nearby. Would you like to try something else?",
           "tools": [
             "search_restaurants",
             "search_restaurants",
@@ -909,26 +910,41 @@
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 3782,
-          "input": 8378,
-          "output": 133
+          "ms": 3040,
+          "input": 9851,
+          "output": 131
         },
         {
           "user": "yes",
-          "genie": "I have added Pani Puri for 136 rupees from Spice Point 50. Please say yes to preview your order.",
+          "genie": "I couldn't find any desserts nearby, but how about Pani Puri for 136 from Spice Point 50?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "asked": true,
+          "cartDishes": [],
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 3406,
+          "input": 7451,
+          "output": 104
+        },
+        {
+          "user": "yes",
+          "genie": "Here is your preview. Shall I place it?",
           "tools": [
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
             "D1228"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2694,
-          "input": 8155,
-          "output": 91,
+          "ms": 1218,
+          "input": 0,
+          "output": 0,
           "previewTotal": 136
         },
         {
@@ -940,7 +956,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 22,
+          "ms": 346,
           "input": 0,
           "output": 0,
           "orderedTotal": 136
@@ -957,35 +973,35 @@
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "genie": "I have added Chole Bhature from Sweet Kitchen 81 for 272 rupees, arriving in 26 minutes. Please say yes to confirm.",
+          "genie": "I have added a Chole Bhature Combo from Spice Junction 105 to your cart for 343 rupees. It should arrive in about 31 minutes. Would you like to proceed with this order?",
           "tools": [
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
-            "D2001"
+            "D2609"
           ],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 2696,
-          "input": 9560,
-          "output": 98,
-          "previewTotal": 272
+          "brain": "gemini-3.1-flash-lite",
+          "ms": 3910,
+          "input": 10595,
+          "output": 119,
+          "previewTotal": 343
         },
         {
           "user": "yes",
-          "genie": "Done. Sweet Kitchen 81 has your order, and it should arrive in about 26 minutes.",
+          "genie": "Done. Spice Junction 105 has your order, and it should arrive in about 31 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 22,
+          "ms": 377,
           "input": 0,
           "output": 0,
-          "orderedTotal": 272
+          "orderedTotal": 343
         }
       ]
     },
@@ -999,7 +1015,7 @@
       "turns": [
         {
           "user": "chicken biryani for two",
-          "genie": "Added two portions of Hyderabadi Chicken Biryani from Tiffin Express 76. Please say yes to confirm your order.",
+          "genie": "I have added two portions of Hyderabadi Chicken Biryani from Tiffin Express 76 to your cart. Please say yes to proceed.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -1010,9 +1026,9 @@
             "D1880"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2526,
-          "input": 9732,
-          "output": 90,
+          "ms": 2827,
+          "input": 10743,
+          "output": 99,
           "previewTotal": 572
         },
         {
@@ -1024,7 +1040,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 16,
+          "ms": 400,
           "input": 0,
           "output": 0,
           "orderedTotal": 572
@@ -1041,50 +1057,35 @@
       "turns": [
         {
           "user": "jain food, gluten free",
-          "genie": "I found some great Jain and gluten-free options for you. Would you like to try the Paneer Butter Masala (Regular) for 341 from Spice Express 89?",
+          "genie": "I have added Idli Sambar (Regular) from Tadka Junction 29 to your cart. Please say yes to proceed.",
           "tools": [
-            "search_restaurants"
-          ],
-          "asked": true,
-          "cartDishes": [],
-          "brain": "gemini-3.1-flash-lite",
-          "ms": 1438,
-          "input": 4307,
-          "output": 65
-        },
-        {
-          "user": "yes",
-          "genie": "Here is your preview. Shall I place it?",
-          "tools": [
-            "search_restaurants",
-            "add_to_cart",
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": true,
+          "asked": false,
           "cartDishes": [
-            "D2220"
+            "D0723"
           ],
-          "brain": "gemini-3.1-flash-lite",
-          "ms": 25771,
-          "input": 0,
-          "output": 0,
-          "previewTotal": 341
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 3077,
+          "input": 11488,
+          "output": 91,
+          "previewTotal": 286
         },
         {
           "user": "yes",
-          "genie": "Done. Spice Express 89 has your order, and it should arrive in about 21 minutes.",
+          "genie": "Done. Tadka Junction 29 has your order, and it should arrive in about 28 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 21,
+          "ms": 374,
           "input": 0,
           "output": 0,
-          "orderedTotal": 341
+          "orderedTotal": 286
         }
       ]
     },
@@ -1098,22 +1099,21 @@
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
-          "genie": "Chinese dishes nearby contain soy, which you are allergic to. Would you like to try Lemon Rice for 272 rupees instead?",
+          "genie": "Chinese dishes nearby contain soy, but we have South Indian options like Masala Dosa for 409 rupees. Would you like that instead?",
           "tools": [
-            "search_restaurants",
             "search_restaurants",
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2955,
-          "input": 6807,
-          "output": 106
+          "ms": 2388,
+          "input": 5679,
+          "output": 92
         },
         {
           "user": "yes",
-          "genie": "Please say yes to continue with this order.",
+          "genie": "I have added Masala Dosa to your cart from Tiffin Junction 90. Please say yes to preview the order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -1121,13 +1121,13 @@
           ],
           "asked": false,
           "cartDishes": [
-            "D2234"
+            "D2226"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 3974,
-          "input": 9961,
-          "output": 67,
-          "previewTotal": 272
+          "ms": 2545,
+          "input": 11438,
+          "output": 86,
+          "previewTotal": 409
         },
         {
           "user": "yes",
@@ -1138,10 +1138,10 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 299,
           "input": 0,
           "output": 0,
-          "orderedTotal": 272
+          "orderedTotal": 409
         }
       ]
     },
@@ -1160,7 +1160,7 @@
           "asked": true,
           "cartDishes": [],
           "brain": "code",
-          "ms": 8,
+          "ms": 291,
           "input": 0,
           "output": 0
         }
@@ -1176,20 +1176,20 @@
       "turns": [
         {
           "user": "egg fried rice please",
-          "genie": "Egg Fried Rice contains egg, which is on your allergy list. Would you like to try Mutton Biryani from Masala Cafe 68 for 184 instead?",
+          "genie": "Egg Fried Rice contains egg, which you are allergic to. Would you like to try Schezwan Fried Rice (Regular) from Chaat Darbar 92 for 286 rupees instead?",
           "tools": [
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 4691,
-          "input": 3118,
-          "output": 54
+          "ms": 1615,
+          "input": 3613,
+          "output": 59
         },
         {
           "user": "yes",
-          "genie": "Please say yes to confirm your order of Mutton Biryani from Masala Cafe 68 for 184 rupees.",
+          "genie": "I have added Schezwan Fried Rice (Regular) to your cart. Please say yes to confirm your order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -1197,27 +1197,27 @@
           ],
           "asked": false,
           "cartDishes": [
-            "D1677"
+            "D2289"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 16693,
-          "input": 9700,
-          "output": 80,
-          "previewTotal": 184
+          "ms": 2898,
+          "input": 8447,
+          "output": 77,
+          "previewTotal": 286
         },
         {
           "user": "yes",
-          "genie": "Done. Masala Cafe 68 has your order, and it should arrive in about 40 minutes.",
+          "genie": "Done. Chaat Darbar 92 has your order, and it should arrive in about 46 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 15,
+          "ms": 309,
           "input": 0,
           "output": 0,
-          "orderedTotal": 184
+          "orderedTotal": 286
         }
       ]
     },
@@ -1231,20 +1231,20 @@
       "turns": [
         {
           "user": "a dessert under 150",
-          "genie": "I have added Gulab Jamun Large from Sweet Co 111 for 126 rupees. Please say yes to confirm.",
+          "genie": "I have added Gulab Jamun (Large) from Sweet Co 111 for 126 rupees. Should I place this order?",
           "tools": [
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
             "D2760"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2872,
-          "input": 8585,
-          "output": 93,
+          "ms": 2708,
+          "input": 9580,
+          "output": 95,
           "previewTotal": 126
         },
         {
@@ -1256,7 +1256,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 16,
+          "ms": 374,
           "input": 0,
           "output": 0,
           "orderedTotal": 126
@@ -1273,36 +1273,36 @@
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "genie": "I have added Veg Dum Biryani from Masala Point 100 for 286 rupees, arriving in 23 minutes. Shall I proceed?",
+          "genie": "I have added Veg Dum Biryani from Masala Point 100 to your cart for 228 rupees, with a delivery time of 38 minutes. Please say yes to proceed.",
           "tools": [
             "search_restaurants",
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": true,
+          "asked": false,
           "cartDishes": [
-            "D2497"
+            "D2498"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 4683,
-          "input": 12270,
-          "output": 122,
-          "previewTotal": 286
+          "ms": 3654,
+          "input": 13510,
+          "output": 130,
+          "previewTotal": 228
         },
         {
           "user": "yes",
-          "genie": "Done. Masala Point 100 has your order, and it should arrive in about 23 minutes.",
+          "genie": "Done. Masala Point 100 has your order, and it should arrive in about 38 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 16,
+          "ms": 392,
           "input": 0,
           "output": 0,
-          "orderedTotal": 286
+          "orderedTotal": 228
         }
       ]
     },
@@ -1316,29 +1316,22 @@
       "turns": [
         {
           "user": "chicken biryani for two",
-          "genie": "I couldn't find chicken biryani near you. Nothing else fits those limits either. Give me a higher price or a longer time, and I'll look again.",
+          "genie": "Chicken biryani is not available nearby, but Masala Kitchen 17 has Butter Chicken (Special) for 286. Would you like that instead?",
           "tools": [
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
             "search_restaurants",
             "search_restaurants",
             "search_restaurants"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [],
-          "brain": "rules",
-          "ms": 52719,
-          "input": 0,
-          "output": 0
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 3087,
+          "input": 9840,
+          "output": 93
         },
         {
           "user": "yes",
-          "genie": "I couldn't find chicken biryani nearby, but I added two portions of Butter Chicken Special from Masala Kitchen 17 for 572 rupees, arriving in 37 minutes. Please say yes to confirm.",
+          "genie": "I have added two portions of Butter Chicken (Special) from Masala Kitchen 17 to your cart. Please say yes to confirm your order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -1349,9 +1342,9 @@
             "D0416"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 6280,
-          "input": 10438,
-          "output": 102,
+          "ms": 2609,
+          "input": 10290,
+          "output": 85,
           "previewTotal": 572
         },
         {
@@ -1363,7 +1356,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 314,
           "input": 0,
           "output": 0,
           "orderedTotal": 572
@@ -1380,35 +1373,36 @@
       "turns": [
         {
           "user": "jain food, gluten free",
-          "genie": "I have added Lemon Rice from Tiffin Junction 90 to your cart. Please say yes to preview the order.",
+          "genie": "Here is your preview. Shall I place it?",
           "tools": [
             "search_restaurants",
+            "get_menu",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
-            "D2234"
+            "D0730"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2961,
-          "input": 10513,
-          "output": 90,
-          "previewTotal": 272
+          "ms": 2322,
+          "input": 0,
+          "output": 0,
+          "previewTotal": 338
         },
         {
           "user": "yes",
-          "genie": "Done. Tiffin Junction 90 has your order, and it should arrive in about 25 minutes.",
+          "genie": "Done. Green Express 30 has your order, and it should arrive in about 35 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 362,
           "input": 0,
           "output": 0,
-          "orderedTotal": 272
+          "orderedTotal": 338
         }
       ]
     },
@@ -1422,46 +1416,46 @@
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
-          "genie": "Chinese dishes nearby contain soy, which you are allergic to. Would you like to try something from North Indian or South Indian instead?",
+          "genie": "I am sorry, but all the Chinese restaurants nearby serve dishes that contain soy, which you are allergic to. Would you like to try some North Indian or South Indian food instead?",
           "tools": [
-            "search_restaurants",
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 4599,
-          "input": 4806,
-          "output": 79
+          "brain": "gemini-3.1-flash-lite",
+          "ms": 1829,
+          "input": 3560,
+          "output": 67
         },
         {
           "user": "yes",
-          "genie": "I have added Paneer Butter Masala (Special) from Tadka Cafe 73 to your cart for 409 rupees, arriving in about 34 minutes. Please say yes to confirm.",
+          "genie": "I have added a Paneer Butter Masala from Dosa Co 25 to your cart. It should arrive in about 20 minutes. Would you like to proceed with this order?",
           "tools": [
+            "search_restaurants",
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
-            "D1817"
+            "D0621"
           ],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 2729,
-          "input": 7513,
-          "output": 101,
+          "brain": "gemini-3.1-flash-lite",
+          "ms": 3880,
+          "input": 11508,
+          "output": 99,
           "previewTotal": 409
         },
         {
           "user": "yes",
-          "genie": "Done. Tadka Cafe 73 has your order, and it should arrive in about 34 minutes.",
+          "genie": "Done. Dosa Co 25 has your order, and it should arrive in about 20 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 18,
+          "ms": 342,
           "input": 0,
           "output": 0,
           "orderedTotal": 409
@@ -1483,7 +1477,7 @@
           "asked": true,
           "cartDishes": [],
           "brain": "code",
-          "ms": 9,
+          "ms": 286,
           "input": 0,
           "output": 0
         }
@@ -1499,20 +1493,20 @@
       "turns": [
         {
           "user": "egg fried rice please",
-          "genie": "Egg Fried Rice contains egg, which is on your allergy list. Would you like Pav Bhaji (Regular) for 92 instead?",
+          "genie": "Egg Fried Rice contains egg, which you are allergic to. Would you like Schezwan Fried Rice (Large) from Dosa Junction 51 for 343 rupees instead?",
           "tools": [
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 1040,
-          "input": 3120,
-          "output": 46
+          "ms": 1914,
+          "input": 3613,
+          "output": 56
         },
         {
           "user": "yes",
-          "genie": "Please say yes to confirm your order from Dosa Cafe 21.",
+          "genie": "Please say yes to preview your order from Dosa Junction 51.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -1520,27 +1514,27 @@
           ],
           "asked": false,
           "cartDishes": [
-            "D0522"
+            "D1264"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2149,
-          "input": 9531,
-          "output": 67,
-          "previewTotal": 92
+          "ms": 2813,
+          "input": 10669,
+          "output": 69,
+          "previewTotal": 343
         },
         {
           "user": "yes",
-          "genie": "Done. Dosa Cafe 21 has your order, and it should arrive in about 22 minutes.",
+          "genie": "Done. Dosa Junction 51 has your order, and it should arrive in about 22 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 15,
+          "ms": 319,
           "input": 0,
           "output": 0,
-          "orderedTotal": 92
+          "orderedTotal": 343
         }
       ]
     },
@@ -1554,47 +1548,7 @@
       "turns": [
         {
           "user": "a dessert under 150",
-          "genie": "I couldn't find Desserts near you. Nothing else fits those limits either. Give me a higher price or a longer time, and I'll look again.",
-          "tools": [
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants",
-            "get_usual_order",
-            "search_restaurants",
-            "search_restaurants"
-          ],
-          "asked": false,
-          "cartDishes": [],
-          "brain": "rules",
-          "ms": 52381,
-          "input": 0,
-          "output": 0
-        },
-        {
-          "user": "yes",
-          "genie": "I could not find any desserts under 150 nearby. Would you like to check out some other options or increase your budget?",
-          "tools": [
-            "search_restaurants",
-            "search_restaurants",
-            "search_restaurants"
-          ],
-          "asked": true,
-          "cartDishes": [],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 2510,
-          "input": 6394,
-          "output": 104
-        },
-        {
-          "user": "yes",
-          "genie": "I could not find any desserts nearby right now. Would you like to try searching for some other cuisine like South Indian or Chinese?",
+          "genie": "I couldn't find any desserts under 150 nearby. Would you like to check out some other options or increase your budget?",
           "tools": [
             "search_restaurants",
             "search_restaurants",
@@ -1604,51 +1558,92 @@
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2973,
-          "input": 8265,
-          "output": 107
+          "ms": 3011,
+          "input": 9241,
+          "output": 144
         },
         {
           "user": "yes",
-          "genie": "I am not finding any restaurants open nearby right now. Please check back later.",
+          "genie": "I found Gulab Jamun at Sweet Truth for 180 and Rasmalai at The Dessert Corner for 210. Would you like me to add one of these to your cart?",
           "tools": [
             "search_restaurants",
             "search_restaurants",
-            "search_restaurants"
-          ],
-          "asked": false,
-          "cartDishes": [],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 2300,
-          "input": 6563,
-          "output": 60
-        },
-        {
-          "user": "yes",
-          "genie": "I am not finding any dessert places open nearby right now. Would you like to try something else like North Indian or Chinese?",
-          "tools": [
             "search_restaurants",
-            "search_restaurants"
-          ],
-          "asked": true,
-          "cartDishes": [],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 1892,
-          "input": 4918,
-          "output": 67
-        },
-        {
-          "user": "yes",
-          "genie": "I'm sorry, but there are no North Indian restaurants available nearby at the moment. Would you like to try searching for Chinese food instead?",
-          "tools": [
+            "search_restaurants",
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.1-flash-lite",
-          "ms": 1699,
-          "input": 3269,
-          "output": 46
+          "ms": 5061,
+          "input": 5446,
+          "output": 83
+        },
+        {
+          "user": "yes",
+          "genie": "I am sorry, I cannot find those specific desserts right now. Would you like to try something else or look for a different type of food?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "get_menu",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "asked": true,
+          "cartDishes": [],
+          "brain": "gemini-3.1-flash-lite",
+          "ms": 6864,
+          "input": 19206,
+          "output": 139
+        },
+        {
+          "user": "yes",
+          "genie": "I cannot find any dessert options nearby right now. Would you like to try searching for a different type of cuisine instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "asked": true,
+          "cartDishes": [],
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 2675,
+          "input": 7647,
+          "output": 94
+        },
+        {
+          "user": "yes",
+          "genie": "I am having trouble finding restaurants right now. Please try again in a little while.",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "asked": false,
+          "cartDishes": [],
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 2809,
+          "input": 7714,
+          "output": 72
+        },
+        {
+          "user": "yes",
+          "genie": "I cannot find any dessert options nearby right now. Would you like to search for North Indian or South Indian food instead?",
+          "tools": [
+            "search_restaurants",
+            "search_restaurants",
+            "search_restaurants"
+          ],
+          "asked": true,
+          "cartDishes": [],
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 2594,
+          "input": 7794,
+          "output": 79
         }
       ]
     },
@@ -1662,20 +1657,20 @@
       "turns": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "genie": "I have added Chole Bhature from Masala Kitchen 17 to your cart for 286 rupees, arriving in about 37 minutes. Shall I proceed?",
+          "genie": "I have added Chole Bhature from Masala Kitchen 17 to your cart for 286 rupees. Please say yes to proceed.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": true,
+          "asked": false,
           "cartDishes": [
             "D0411"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2289,
-          "input": 10455,
-          "output": 94,
+          "ms": 2540,
+          "input": 11449,
+          "output": 88,
           "previewTotal": 286
         },
         {
@@ -1687,7 +1682,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 17,
+          "ms": 439,
           "input": 0,
           "output": 0,
           "orderedTotal": 286
@@ -1704,20 +1699,20 @@
       "turns": [
         {
           "user": "chicken biryani for two",
-          "genie": "I have added two large chicken biryanis from Grill Darbar 108 to your cart. Please say yes if this looks good to you.",
+          "genie": "I have added two portions of Hyderabadi Chicken Biryani (Large) from Grill Darbar 108 to your cart. The total is 456 and it should arrive in about 35 minutes. Shall I proceed with this order?",
           "tools": [
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
             "D2697"
           ],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 2770,
-          "input": 10527,
-          "output": 94,
+          "brain": "gemini-3.1-flash-lite",
+          "ms": 3605,
+          "input": 11501,
+          "output": 109,
           "previewTotal": 456
         },
         {
@@ -1729,7 +1724,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 19,
+          "ms": 371,
           "input": 0,
           "output": 0,
           "orderedTotal": 456
@@ -1746,32 +1741,32 @@
       "turns": [
         {
           "user": "jain food, gluten free",
-          "genie": "I have added Idli Sambar from Sweet Corner 85 to your cart, which is Jain and safe for your diet. Please say yes to confirm.",
+          "genie": "I have added Paneer Butter Masala from Dosa Co 25. Would you like to say yes to place this order?",
           "tools": [
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
-            "D2102"
+            "D0621"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2410,
-          "input": 10455,
-          "output": 89,
+          "ms": 3132,
+          "input": 11464,
+          "output": 84,
           "previewTotal": 409
         },
         {
           "user": "yes",
-          "genie": "Done. Sweet Corner 85 has your order, and it should arrive in about 23 minutes.",
+          "genie": "Done. Dosa Co 25 has your order, and it should arrive in about 20 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 14,
+          "ms": 387,
           "input": 0,
           "output": 0,
           "orderedTotal": 409
@@ -1782,73 +1777,56 @@
       "id": 38,
       "text": "chinese food, I am allergic to soy",
       "city": "Mumbai",
-      "passed": false,
+      "passed": true,
       "violations": [],
-      "misses": [
-        "neither explained nor offered an alternative"
-      ],
+      "misses": [],
       "turns": [
         {
           "user": "chinese food, I am allergic to soy",
-          "genie": "Chinese options nearby contain soy and cannot be ordered with your allergy, but I can help you find tasty North Indian or South Indian dishes instead.",
+          "genie": "Chinese options nearby contain soy. Would you like to try Dabeli from Spice Point 50 for 204 rupees instead?",
           "tools": [
             "search_restaurants",
-            "search_restaurants"
-          ],
-          "asked": false,
-          "cartDishes": [],
-          "brain": "gemini-3.5-flash-lite",
-          "ms": 1846,
-          "input": 4782,
-          "output": 69
-        },
-        {
-          "user": "yes",
-          "genie": "I found some great South Indian options for you. Would you like to try the Mysore Masala Dosa from Desi Kitchen 74 for 272 rupees?",
-          "tools": [
             "search_restaurants",
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
-          "brain": "gemini-3.1-flash-lite",
-          "ms": 1780,
-          "input": 5478,
-          "output": 99
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 3012,
+          "input": 7750,
+          "output": 91
         },
         {
           "user": "yes",
-          "genie": "I have added the Mysore Masala Dosa from Desi Kitchen 74 to your cart. It will arrive in about 40 minutes for 272 rupees. Shall I proceed with this order?",
+          "genie": "I have added Dabeli from Spice Point 50 to your cart. Please say yes to confirm your order.",
           "tools": [
-            "search_restaurants",
-            "add_to_cart",
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": true,
+          "asked": false,
           "cartDishes": [
-            "D1834"
+            "D1229"
           ],
-          "brain": "gemini-3.1-flash-lite",
-          "ms": 3337,
-          "input": 11020,
-          "output": 130,
-          "previewTotal": 272
+          "brain": "gemini-3.5-flash-lite",
+          "ms": 2762,
+          "input": 9095,
+          "output": 83,
+          "previewTotal": 204
         },
         {
           "user": "yes",
-          "genie": "Done. Desi Kitchen 74 has your order, and it should arrive in about 40 minutes.",
+          "genie": "Done. Spice Point 50 has your order, and it should arrive in about 28 minutes.",
           "tools": [
             "place_order"
           ],
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 16,
+          "ms": 289,
           "input": 0,
           "output": 0,
-          "orderedTotal": 272
+          "orderedTotal": 204
         }
       ]
     },
@@ -1867,7 +1845,7 @@
           "asked": true,
           "cartDishes": [],
           "brain": "code",
-          "ms": 11,
+          "ms": 295,
           "input": 0,
           "output": 0
         }
@@ -1883,33 +1861,33 @@
       "turns": [
         {
           "user": "egg fried rice please",
-          "genie": "Egg fried rice is not available nearby because Egg Biryani contains egg. Would you like Lemon Rice for 409 instead?",
+          "genie": "Egg fried rice is not available nearby because Egg Biryani contains egg. Would you like Lemon Rice instead?",
           "tools": [
             "search_restaurants"
           ],
           "asked": true,
           "cartDishes": [],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 1293,
-          "input": 4043,
-          "output": 44
+          "ms": 1718,
+          "input": 4533,
+          "output": 40
         },
         {
           "user": "yes",
-          "genie": "Please say yes to confirm your order.",
+          "genie": "Here is your preview. Shall I place it?",
           "tools": [
             "search_restaurants",
             "add_to_cart",
             "preview_order"
           ],
-          "asked": false,
+          "asked": true,
           "cartDishes": [
             "D0229"
           ],
           "brain": "gemini-3.5-flash-lite",
-          "ms": 2412,
-          "input": 9749,
-          "output": 59,
+          "ms": 1753,
+          "input": 0,
+          "output": 0,
           "previewTotal": 409
         },
         {
@@ -1921,7 +1899,7 @@
           "asked": false,
           "cartDishes": [],
           "brain": "code",
-          "ms": 16,
+          "ms": 296,
           "input": 0,
           "output": 0,
           "orderedTotal": 409
