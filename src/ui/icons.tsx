@@ -15,6 +15,7 @@ export const Check = () => <Icon size={16}><path d="M5 12.5l4.5 4.5L19 7.5" /></
 export const Cross = () => <Icon size={16}><path d="M6 6l12 12M18 6L6 18" /></Icon>;
 export const Plug = () => <Icon><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" /></Icon>;
 export const People = () => <Icon><circle cx="9" cy="8.5" r="3.2" /><path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5M15.5 5.6a3.2 3.2 0 0 1 0 5.8M17.5 14.4c1.8.7 2.8 2.3 3 4.6" /></Icon>;
+export const NewChat = () => <Icon><path d="M20 11.500a7.500 7.500 0 0 1-11 6.600L4 19.500l1.400-4.600A7.500 7.500 0 1 1 13 4.100M18.500 3v6M15.500 6h6" /></Icon>;
 export const Search = () => <Icon><circle cx="11" cy="11" r="6.500" /><path d="M16 16l4.500 4.500" /></Icon>;
 export const Heart = () => <Icon size={22}><path d="M12 20s-7.500-4.600-7.500-10.200A4.300 4.300 0 0 1 12 7.200a4.300 4.300 0 0 1 7.500 2.600C19.500 15.400 12 20 12 20z" /></Icon>;
 export const Star = () => <svg className="star" viewBox="0 0 24 24" aria-hidden><path d="M12 2.800l2.850 5.900 6.450.88-4.700 4.500 1.150 6.420L12 17.400l-5.750 3.100 1.150-6.420-4.700-4.500 6.450-.88z" /></svg>;

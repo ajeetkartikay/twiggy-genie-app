@@ -1,7 +1,7 @@
-/** POST /api/genie {message}: one chat turn, streamed as server-sent events. GET returns the history. */
+/** POST /api/genie {message}: one chat turn, streamed as server-sent events. GET returns the history and the limits said in it. DELETE starts over. */
 import { z } from "zod";
 import { rateLimit } from "@/auth";
-import { loadConversation, resetConversation } from "@/agent/conversation";
+import { chatLimits, loadConversation, resetConversation } from "@/agent/conversation";
 import type { GenieEvent } from "@/agent/events";
 import { runGenie, type BrainChoice } from "@/agent/genie";
 import { errorResponse, json, readBody, requireUser } from "../respond";
@@ -44,7 +44,11 @@ export async function POST(request: Request) {
 }
 
 export const GET = (request: Request) =>
-  json(async () => ({ history: (await loadConversation((await requireUser(request)).id)).history }));
+  json(async () => {
+    const user = await requireUser(request);
+    const { history, state } = await loadConversation(user.id);
+    return { history, limits: chatLimits(user, state) };
+  });
 
 export const DELETE = (request: Request) =>
   json(async () => {

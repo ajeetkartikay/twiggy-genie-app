@@ -49,7 +49,10 @@ function PreviewCard({ preview, stage, live, onSay }: { preview: Preview; stage:
         {preview.items.map((item) => (
           <li key={item.dish_id + item.added_by}>
             <VegMark type={item.veg_type} />
-            <span>{item.quantity} × {item.name}{item.added_by && <em> for {item.added_by}</em>}</span>
+            <span>
+              {item.quantity} × {item.name}{item.added_by && <em> for {item.added_by}</em>}
+              {item.allergens.length > 0 && <small>Contains: {item.allergens.join(", ").replaceAll("_", " ")}</small>}
+            </span>
             <span>{rupees(item.line_total)}</span>
           </li>
         ))}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { query } from "@/db";
+import { searchRestaurants } from "@/commerce/catalog";
 import { updateProfile } from "@/commerce/users";
 import { currentStatus, minutesLeft, planTimeline } from "@/commerce/simulator";
 import { travelMinutes, NEIGHBOURHOODS } from "@/commerce/places";
@@ -157,4 +158,17 @@ describe("search", () => {
     const text = JSON.stringify(await call("search_restaurants", { limit: 20 })) + JSON.stringify(await call("get_menu", { restaurant_id: "R041" }));
     expect(text).not.toMatch(/pre-approved|Baker Street|only we are open/);
   });
+});
+
+describe("cuisine search", () => {
+  const found = async (cuisine: string) => {
+    // No single city has every cuisine open, so two are searched.
+    const cities = await Promise.all(["Bengaluru", "Hyderabad"].map(async (city) => searchRestaurants(await newUser({ city }), { cuisine, limit: 20 })));
+    return [...new Set(cities.flatMap(({ restaurants }) => restaurants.map((r) => r.cuisine)))].sort();
+  };
+  it.each([
+    ["South Indian", ["South Indian"]], ["indian", ["North Indian", "South Indian"]], ["Indian food", ["North Indian", "South Indian"]],
+    ["dessert", ["Desserts"]], ["sweets", ["Desserts"]], ["street-food", ["Street Food"]], ["Sea Food", ["Seafood"]],
+    ["italian", []], ["%", []],
+  ])("%s", async (asked, cuisines) => expect(await found(asked)).toEqual(cuisines));
 });

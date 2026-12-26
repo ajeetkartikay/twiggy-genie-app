@@ -181,6 +181,7 @@ button.sticker span { transition: transform .25s var(--ease); }
 .bill { max-width: 27rem; border-radius: var(--radius) var(--radius) 0 0; padding-bottom: 26px; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 18px 100%; }
 .bill ul { margin: 12px 0; }
 .bill li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 5px 0; }
+.bill li small { display: block; font-size: .8rem; color: var(--card-soft); }
 .bill em, .cart-name em { font-style: normal; color: var(--card-soft); }
 .bill-total { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px solid var(--card-ink); padding-top: 10px; }
 .bill-total strong { font-size: 1.9rem; font-weight: 800; font-stretch: 115%; line-height: 1; }
@@ -454,6 +455,7 @@ button.sticker span { transition: transform .25s var(--ease); }
   .bar-button { padding: 10px; }
   .bar { gap: 8px; }
   .bar nav { gap: 2px; }
+  .new-chat ~ .demo-tag { display: none; } /* no room beside it, and the profile offers the same */
   .wordmark { font-size: 1.05rem; white-space: nowrap; }
   .demo-tag span { display: none; }
   .live-map-caption { left: 10px; top: 10px; max-width: calc(100% - 165px); padding: 7px 14px 8px; }

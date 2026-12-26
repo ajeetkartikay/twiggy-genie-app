@@ -4,16 +4,17 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/events";
+import type { ChatLimits } from "@/agent/conversation";
 import type { CartView } from "@/commerce/cart";
 import type { PastOrder, Preview, TrackedOrder } from "@/commerce/orders";
 import type { User } from "@/commerce/users";
 import { api, rupees, streamGenie } from "./api";
-import { DemoSheet, LoginSheet, PEOPLE, ProfileSheet, SignUpSheet, startDemo, type AccountSheet } from "./account";
+import { DemoSheet, LoginSheet, NewChatSheet, PEOPLE, ProfileSheet, SignUpSheet, startDemo, type AccountSheet } from "./account";
 import { CartPanel } from "./CartPanel";
 import { ConnectSheet } from "./ConnectSheet";
 import { Conversation } from "./Conversation";
 import { Explore } from "./Explore";
-import { Mic, Person, Plug, Search, Send, Speaker } from "./icons";
+import { Mic, NewChat, Person, Plug, Search, Send, Speaker } from "./icons";
 import { photoFor } from "./food/photos";
 import { OrderCard } from "./OrderCard";
 import { OrderStory, STORY, storyWord } from "./OrderStory";
@@ -60,6 +61,7 @@ export function Genie() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [sheet, setSheet] = useState<AccountSheet | "profile" | "connect" | "explore" | null>(null);
+  const [limits, setLimits] = useState<ChatLimits | null>(null); // said in the chat, and about to be forgotten
   const [putAway, setPutAway] = useState(false); // the finished order's card, once the talk moves on
   const [view, setView] = useState<"story" | "map" | "chat">("story"); // what a running delivery shows
   const [watched, setWatched] = useState<string | null>(null); // the order whose delivery was seen here
@@ -96,16 +98,17 @@ export function Genie() {
     setEntries((all) => [...all, { id: newId(), role: "user", text: message }, { id, role: "genie", text: "", steps: [], done: false }]);
 
     let reply = "";
+    let placing = false; // "where is my order?" also brings an order back, and that answer belongs in the chat
     let shown: { preview?: Preview; options?: string[]; placed?: boolean } = {};
     const onEvent = (event: GenieEvent) => {
       switch (event.type) {
-        case "tool": return update((e) => ({ steps: [...e.steps, { id: event.id, label: event.label }] }));
+        case "tool": placing ||= event.name === "place_order"; return update((e) => ({ steps: [...e.steps, { id: event.id, label: event.label }] }));
         case "tool_done": return update((e) => ({ steps: e.steps.map((s) => (s.id === event.id ? { ...s, ok: event.ok, summary: event.summary, ms: event.ms, shielded: event.shielded } : s)) }));
         case "text": reply += event.delta; return update((e) => ({ text: e.text + event.delta }));
         case "options": shown.options = event.options; return update(() => ({ options: event.options }));
         case "cart": return setCart(event.cart);
         case "preview": shown.preview = event.preview; return update(() => ({ preview: event.preview, stage: event.stage }));
-        case "order": shown = { placed: true }; setOrder(event.order); setPutAway(false); setView("story"); return update(() => ({ order: event.order }));
+        case "order": shown = { placed: true }; setOrder(event.order); setPutAway(false); if (placing) setView("story"); return update(() => ({ order: event.order }));
         case "done": return update((e) => ({ done: true, brain: event.brain, ms: event.ms, ...(/above ₹2,000|₹2,000 se zyada/.test(e.text) && { stage: 2 as const }) }));
         case "error": reply = event.message; return update(() => ({ done: true, failed: true, text: event.message }));
       }
@@ -236,6 +239,22 @@ export function Genie() {
       setEntries((all) => [...all, { id: newId(), role: "genie", text: (error as Error).message, steps: [], done: true, failed: true }]);
     }
   };
+  const clearChat = async () => {
+    await api("/api/genie", { method: "DELETE" });
+    setEntries([]);
+    setLimits(null);
+    setView("story");
+    wantsStars.current = false;
+  };
+  const newChat = async () => {
+    try {
+      const said = (await api<{ limits: ChatLimits }>("/api/genie")).limits;
+      if (said.allergens.length > 0 || said.diet) setLimits(said);
+      else await clearChat();
+    } catch (error) {
+      setEntries((all) => [...all, { id: newId(), role: "genie", text: (error as Error).message, steps: [], done: true, failed: true }]);
+    }
+  };
   const demo = async () => {
     try { await openAccount(await startDemo(PEOPLE[0])); } catch (error) { say((error as Error).message); return; }
     if (!waiting.current) say(`You are ${PEOPLE[0].name} now, in Mumbai. What do you feel like eating?`);
@@ -291,6 +310,7 @@ export function Genie() {
         <button className="wordmark" onClick={() => document.querySelector(".talk")?.scrollTo({ top: 0, behavior: "smooth" })}>Twiggy Genie</button>
         <nav>
           <button className="sky" onClick={nextSky} aria-label={sky === "day" ? "Dim the lights" : "Turn the lights on"}><span /></button>
+          {user && entries.length > 0 && <button className="bar-button new-chat" aria-label="New chat" disabled={busy} onClick={newChat}><NewChat /><span>New chat</span></button>}
           {user && <button className="bar-button" aria-label="Browse kitchens" onClick={() => setSheet("explore")}><Search /><span>Browse</span></button>}
           {user && <button className="bar-button" onClick={() => setSheet("connect")}><Plug /><span>Use in Claude</span></button>}
           {user && !user.email && <button className="demo-tag" onClick={() => setSheet("signup")}>Demo<span>: create an account</span></button>}
@@ -405,6 +425,7 @@ export function Genie() {
         />
       )}
       {sheet === "explore" && user && <Explore user={user} cart={cart} onCart={setCart} onClose={() => setSheet(null)} onReview={() => { setSheet(null); void send("checkout"); }} />}
+      {limits && user && <NewChatSheet user={user} limits={limits} onSaved={setUser} onClear={clearChat} onClose={() => setLimits(null)} />}
       {sheet === "connect" && <ConnectSheet onClose={() => setSheet(null)} />}
     </main>
   );

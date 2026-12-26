@@ -65,6 +65,7 @@ const CUISINES: [RegExp, string][] = [
   [/\bchinese\b/, "Chinese"],
   [/\bsouth[- ]?indian\b/, "South Indian"],
   [/\bnorth[- ]?indian\b|\bpunjabi\b/, "North Indian"],
+  [/\bindian\b/, "Indian"], // both of the above
   [/\bstreet[- ]?food\b/, "Street Food"],
   [/\bhealthy\b|\bdiet food\b/, "Healthy"],
   [/\bsea[- ]?food\b/, "Seafood"],

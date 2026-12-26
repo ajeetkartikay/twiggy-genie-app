@@ -31,6 +31,13 @@ export const chatEater = (user: User, state: ChatState): Eater => ({
   allergens: [...user.allergens, ...state.avoid],
 });
 
+/** Limits said in this chat that the profile doesn't have. A new chat forgets them, so the app offers to save them first. */
+export const chatLimits = (user: User, state: ChatState) => ({
+  allergens: state.avoid.filter((name) => !user.allergens.includes(name)),
+  diet: chatEater(user, state).diet === user.diet ? null : chatEater(user, state).diet,
+});
+export type ChatLimits = ReturnType<typeof chatLimits>;
+
 const KEEP_TURNS = 40;
 
 export async function loadConversation(userId: string): Promise<{ history: Turn[]; state: ChatState }> {

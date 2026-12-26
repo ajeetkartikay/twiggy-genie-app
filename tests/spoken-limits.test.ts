@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { query } from "@/db";
 import type { GenieEvent } from "@/agent/events";
 import { runGenie } from "@/agent/genie";
+import { chatLimits, loadConversation, resetConversation } from "@/agent/conversation";
 import { understand } from "@/agent/understand";
 import { addToCart, viewCart } from "@/commerce/cart";
 import { updateProfile, type ProfileInput, type User } from "@/commerce/users";
@@ -75,6 +76,17 @@ describe("a limit said after the dish is already in the cart", () => {
     const { say } = talk(await newUser());
     await say("masala dosa under 300");
     expect(await say("make it 3")).toMatch(/is over the ₹300 you asked for/);
+  });
+});
+
+describe("a new chat", () => {
+  it("offers what the profile doesn't have, then forgets it and keeps the cart", async () => {
+    const { user, say, cart } = await withDish("d.name LIKE 'Idli%'", { allergens: ["egg"] });
+    await say("I am vegetarian, and allergic to eggs and peanuts");
+    expect(chatLimits(user, (await loadConversation(user.id)).state)).toEqual({ allergens: ["peanut"], diet: "veg" });
+    await resetConversation(user.id);
+    expect(chatLimits(user, (await loadConversation(user.id)).state)).toEqual({ allergens: [], diet: null });
+    expect(await cart()).toHaveLength(1);
   });
 });
 

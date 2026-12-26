@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { ALLERGENS } from "@/commerce/guardrails";
+import type { ChatLimits } from "@/agent/conversation";
 import type { PastOrder } from "@/commerce/orders";
 import { CITIES, nearestArea, NEIGHBOURHOODS, type Point } from "@/commerce/places";
 import type { User } from "@/commerce/users";
@@ -192,6 +193,29 @@ export function DemoSheet({ onDone, onClose, onSwitch }: Props) {
       </div>
       {problem && <p className="form-problem" role="alert">{problem}</p>}
       <p className="sheet-switch"><button className="link" onClick={() => onSwitch("signup")}>Create a real account</button></p>
+    </Sheet>
+  );
+}
+
+// --- a new chat ------------------------------------------------------------------
+
+/** Clearing the chat also clears "I'm allergic to peanuts", so that is offered to the profile first. */
+export function NewChatSheet({ user, limits, onSaved, onClear, onClose }: { user: User; limits: ChatLimits; onSaved: (user: User) => void; onClear: () => Promise<void>; onClose: () => void }) {
+  const { problem, saving, run } = useSubmit();
+  const said = [...limits.allergens.map((name) => `no ${name.replaceAll("_", " ")}`), ...(limits.diet ? [`only ${limits.diet} food`] : [])].join(", ");
+  const save = () => run(async () => {
+    const body = { allergens: [...user.allergens, ...limits.allergens], ...(limits.diet && { diet: limits.diet }) };
+    onSaved((await api<{ user: User }>("/api/me", { method: "PATCH", body })).user);
+    await onClear();
+  }).catch(() => undefined);
+  return (
+    <Sheet title="Keep this for next time?" onClose={onClose}>
+      <p>In this chat you said: <strong>{said}</strong>. A new chat forgets it, unless you save it to your profile. Your cart stays as it is.</p>
+      {problem && <p className="form-problem" role="alert">{problem}</p>}
+      <div className="form-actions">
+        <button className="button quiet" disabled={saving} onClick={() => run(onClear).catch(() => undefined)}>Forget it</button>
+        <button className="button" disabled={saving} onClick={save}>Save to my profile</button>
+      </div>
     </Sheet>
   );
 }

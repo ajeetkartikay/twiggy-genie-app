@@ -51,6 +51,15 @@ export function describeRestaurant(row: Row, user: User) {
   };
 }
 
+const CUISINES = ["South Indian", "North Indian", "Chinese", "Street Food", "Healthy", "Seafood", "Biryani", "Desserts"];
+const OTHER_NAMES: Record<string, string[]> = { indian: ["South Indian", "North Indian"], sweet: ["Desserts"], mithai: ["Desserts"] };
+
+/** "dessert", "Sea-food" and "Indian" are close enough to the dataset's names. An unknown cuisine gives an empty list, so nothing matches. */
+export function cuisinesFor(asked: string): string[] {
+  const plain = (text: string) => text.toLowerCase().replace(/[^a-z]/g, "").replace(/(food|cuisine|dishes|s)$/, "");
+  return OTHER_NAMES[plain(asked)] ?? CUISINES.filter((name) => plain(name) === plain(asked));
+}
+
 const words = (text: string) => text.toLowerCase().match(/[a-z0-9]+/g) ?? [];
 const FILLER = new Set(["a", "an", "the", "some", "and", "or", "with", "for", "from", "of", "food", "dish", "restaurant", "please"]);
 
@@ -82,13 +91,13 @@ export async function searchRestaurants(user: User, filters: SearchFilters) {
     `SELECT ${DISH_COLUMNS}, to_jsonb(r) AS restaurant
      FROM dishes d JOIN restaurants r ON r.id = d.restaurant_id
      WHERE r.city = $1
-       AND ($2::text IS NULL OR r.cuisine ILIKE $2)
+       AND ($2::text[] IS NULL OR r.cuisine = ANY($2::text[]))
        AND ($3::boolean OR r.is_open)
        AND ($4::float8 IS NULL OR r.rating >= $4)
        AND d.price BETWEEN $5 AND $6
        AND d.spice_level BETWEEN $7 AND $8`,
     [
-      user.city, filters.cuisine ?? null, filters.include_closed ?? false, filters.min_rating ?? null,
+      user.city, filters.cuisine ? cuisinesFor(filters.cuisine) : null, filters.include_closed ?? false, filters.min_rating ?? null,
       filters.min_price ?? 0, maxPrice ?? 1_000_000, filters.min_spice ?? 0, filters.max_spice ?? 5,
     ],
   );

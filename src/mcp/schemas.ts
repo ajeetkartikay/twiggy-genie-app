@@ -53,7 +53,7 @@ const restaurantRef = z.object({ id: z.string(), name: z.string(), cuisine: z.st
 
 export const searchInput = z.object({
   query: z.string().optional().describe("Dish, restaurant or cuisine words, for example 'paneer biryani' or 'Spice House 7'"),
-  cuisine: z.string().optional().describe("South Indian, North Indian, Chinese, Street Food, Healthy, Seafood, Biryani or Desserts"),
+  cuisine: z.string().optional().describe("South Indian, North Indian, Chinese, Street Food, Healthy, Seafood, Biryani or Desserts. Indian means both North and South Indian."),
   veg_only: z.boolean().optional(),
   jain_only: z.boolean().optional(),
   exclude_allergens: z.array(allergen).optional().describe("Extra allergens to avoid. The profile's allergens always apply."),
