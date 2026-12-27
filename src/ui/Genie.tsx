@@ -10,6 +10,7 @@ import type { PastOrder, Preview, TrackedOrder } from "@/commerce/orders";
 import type { User } from "@/commerce/users";
 import { api, rupees, streamGenie } from "./api";
 import { DemoSheet, LoginSheet, NewChatSheet, PEOPLE, ProfileSheet, SignUpSheet, startDemo, type AccountSheet } from "./account";
+import { CancelOrder } from "./CancelOrder";
 import { CartPanel } from "./CartPanel";
 import { ConnectSheet } from "./ConnectSheet";
 import { Conversation } from "./Conversation";
@@ -199,7 +200,13 @@ export function Genie() {
   const landing = quiet && cart.items.length === 0;
 
   const lastEntry = entries[entries.length - 1];
-  useEffect(() => { if (entries.length > 0 || orderIsUp) bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [entries.length, lastEntry, orderIsUp, order?.status, inStory]);
+  useEffect(() => {
+    if (entries.length === 0 && !orderIsUp) return;
+    // The order card stands below the chat. On a phone it would push the newest answer out of sight, so the question goes to the top instead.
+    const question = orderIsUp && entries[entries.length - 2]?.role === "user" ? [...document.querySelectorAll(".thread > .you")].pop() : null;
+    if (question) question.scrollIntoView({ behavior: "smooth", block: "start" });
+    else bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [entries.length, lastEntry, orderIsUp, order?.status, inStory]);
 
   // --- what stands on the plate --------------------------------------------------
 
@@ -329,7 +336,12 @@ export function Genie() {
         {landing && <Sticker id={`tap-${current}`} className="sticker-right">{idea ? rupees(idea.price) : "Tap the plate"}</Sticker>}
         {landing && <Sticker id={`say-${current}`} className="sticker-left" onClick={() => send(idea ? idea.message : line)}>{idea ? idea.label : `“${line}”`}</Sticker>}
         {inStory && !showMap && <Sticker id={`dish-${current}`} className="sticker-right">{plain(current)}</Sticker>}
-        {orderIsUp && !inStory && cooking && <button className="button small watch" onClick={() => setView("story")}>Watch your order</button>}
+        {orderIsUp && !inStory && cooking && (
+          <div className="watch">
+            <CancelOrder quiet order={order!} busy={busy} onCancel={() => send("cancel my order")} />
+            <button className="button small" onClick={() => setView("story")}>Watch your order</button>
+          </div>
+        )}
       </div>
       {showMap && <LiveMap order={order!} onFail={() => setMapWorks(false)} />}
       {showMap && <button className="button small map-back" onClick={() => setView("story")}>Back to the food</button>}

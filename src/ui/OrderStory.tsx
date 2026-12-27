@@ -2,6 +2,7 @@
 /** The words around the delivery scene: what is happening now, how long is left, and what you can do. */
 import { useState } from "react";
 import type { TrackedOrder } from "@/commerce/orders";
+import { CancelOrder } from "./CancelOrder";
 import { lookFor, plain, type PaletteName } from "./stage/looks";
 
 type Live = Exclude<TrackedOrder["status"], "CANCELLED">;
@@ -60,7 +61,7 @@ export function OrderStory({ order, dish, busy, onMap, onChat, onCancel, onRate,
             <strong className="story-eta">{order.minutes_left}<small> min</small></strong>
             {onMap && <button className="button" onClick={onMap}>Live map</button>}
             <button className="button quiet" onClick={onChat}>Chat</button>
-            {order.can_cancel && <button className="button quiet" disabled={busy} onClick={onCancel}>Cancel</button>}
+            <CancelOrder order={order} busy={busy} onCancel={onCancel} />
           </>
         )}
       </div>

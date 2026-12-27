@@ -72,7 +72,7 @@ sequenceDiagram
 One turn in `src/agent/genie.ts`:
 
 1. `understand.ts` reads the hard facts from the message: price, time, allergens, quantity, a plain yes or no. English and Hinglish.
-2. Code checks every dish in the cart against the profile and everything said in this chat. An allergy can be mentioned after the dish was added, so unsafe dishes come out here, with the reason, and the old preview is dropped. This runs before anything can be ordered.
+2. Code checks every dish in the cart against the profile and everything said in this chat. An allergy can be mentioned after the dish was added, so unsafe dishes come out here, with the reason, and the old preview is dropped. If the dish is already ordered, `placed-order.ts` warns about it and offers to cancel while that is possible. It never cancels without a yes. This runs before anything can be ordered.
 3. If the last message was a preview and this one is a plain yes, code calls `place_order`. No model is involved.
 4. `decide.ts` decides whether to ask. It asks only when:
    - an edit has nothing to edit ("make it two" with an empty cart), or could mean several dishes;
@@ -131,7 +131,7 @@ Every query about a cart or an order filters by the user id from the token. No t
 - ETA = the dish's `prep_minutes` + travel. Travel is the haversine distance × 1.3 for real roads, at 25 km/h. For a cart, the slowest dish decides.
 - Restaurant names in the dataset can mislead: "Biryani Express 31" is a dessert kitchen. A name counts in search only when it is spelled out in full.
 - `is_open` decides whether a restaurant takes orders, as the dataset README says. `open_hours` is not enforced, because then every order at 2 AM would fail.
-- The simulator writes the time of every status when an order is placed. Reading an order compares that plan with the clock. No background worker is needed, which suits serverless hosting. A delivery takes 135 real seconds, so it can be watched, while the ETA stays the realistic number of minutes.
+- The simulator writes the time of every status when an order is placed. Reading an order compares that plan with the clock. No background worker is needed, which suits serverless hosting. A delivery takes 155 real seconds, and can be cancelled in the first 60, so it can be watched, while the ETA stays the realistic number of minutes.
 
 ## The live map
 

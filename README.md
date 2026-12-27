@@ -13,7 +13,7 @@ Order food by saying what you feel like eating, from Twiggy's own chat or from a
 1. **Create your account.** Name, email and password, then your door on a map (**Use my current location** finds it), then what you eat and must avoid. Or choose **Try the demo** to order as one of three invented people, without giving any details.
 2. Say what you want, such as "chicken biryani for two". Or open **Browse** and pick from a menu yourself.
 3. Check the preview, which lists the allergens the dataset names for each dish, add a note for the rider if you like, and say yes.
-4. Watch your own dish being cooked, packed and driven to you. **Live map** shows the rider on real streets. A delivery takes a little over two minutes here.
+4. Watch your own dish being cooked, packed and driven to you. **Live map** shows the rider on real streets. A delivery takes about two and a half minutes here, and you can cancel during the first minute.
 5. When it arrives, rate the food and the delivery. One tap orders the same thing again, and other diners see your review on the restaurant's page.
 
 **What is real and what is not.** The map, the streets and the route are real. The restaurants come from the hackathon dataset, and the rider is simulated: Twiggy has no riders, takes no payment and delivers no food. The dish photos are real photographs of that kind of dish, not of those kitchens' cooking.

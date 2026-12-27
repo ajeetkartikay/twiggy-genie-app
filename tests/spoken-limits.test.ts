@@ -137,3 +137,53 @@ describe("cancelling", () => {
     expect(await orders()).toEqual(["CANCELLED"]);
   });
 });
+
+describe("an allergy said after the order is placed", () => {
+  const ordered = async () => {
+    const chat = await withDish(PEANUT);
+    await chat.say("checkout");
+    await chat.say("yes");
+    return chat;
+  };
+  /** Moves the order's plan back, as if this many seconds had passed. */
+  const wait = (user: User, seconds: number) =>
+    query(`UPDATE orders SET timeline = (SELECT jsonb_agg(jsonb_set(s, '{at}', to_jsonb(to_char((s->>'at')::timestamptz AT TIME ZONE 'UTC' - make_interval(secs => $2), 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')))) FROM jsonb_array_elements(timeline) s) WHERE user_id = $1`, [user.id, seconds]);
+
+  it("warns, and cancels only after a yes", async () => {
+    const { say, orders } = await ordered();
+    expect(await say("I am allergic to peanuts, show my cart")).toMatch(/contains peanut.*Shall I cancel it\?/);
+    expect(await orders()).toEqual(["PLACED"]);
+    expect(await say("yes")).toContain("cancelled");
+    expect(await orders()).toEqual(["CANCELLED"]);
+  });
+  it.each(["Yes, cancel it", "haan"])("takes %s as a yes", async (answer) => {
+    const { say, orders } = await ordered();
+    await say("I am allergic to peanuts");
+    await say(answer);
+    expect(await orders()).toEqual(["CANCELLED"]);
+  });
+  it("keeps the order after a no, and forgets the question when the talk moves on", async () => {
+    const { say, orders } = await ordered();
+    await say("I am allergic to peanuts");
+    expect(await say("No, keep it")).toContain("leave the order");
+    await say("mujhe peanut allergy hai");
+    await say("hello");
+    await say("yes");
+    expect(await orders()).toEqual(["PLACED"]);
+  });
+  it("says it is too late, and not to eat it", async () => {
+    const { user, say, orders } = await ordered();
+    await wait(user, 70);
+    expect(await say("I am allergic to peanuts")).toMatch(/contains peanut.*too late to cancel.*don't eat it/);
+    await say("yes");
+    expect(await orders()).not.toContain("CANCELLED");
+    await wait(user, 100);
+    expect(await say("I am allergic to peanuts")).toMatch(/last order had.*medical help/);
+  });
+  it("is quiet about an order that is safe", async () => {
+    const { say } = await withDish("d.name LIKE 'Idli%'");
+    await say("checkout");
+    await say("yes");
+    expect(await say("I am allergic to peanuts, show my cart")).not.toContain("contains");
+  });
+});

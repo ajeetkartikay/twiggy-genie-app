@@ -12,6 +12,7 @@ import { safetyProblems, untrackedAllergens, untrackedWarning } from "@/commerce
 import type { User } from "@/commerce/users";
 import { chatEater, loadConversation, saveConversation, type ChatState } from "./conversation";
 import { isEdit, questionFor } from "./decide";
+import { answerCancelQuestion, checkPlacedOrder } from "./placed-order";
 import type { Emit, Tokens } from "./events";
 import { configuredBrains, runModel } from "./llm-brain";
 import { runRules } from "./rules-brain";
@@ -44,14 +45,30 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
   const pending = state.pending;
   state.pending = undefined;
 
+  const cancelAsked = state.cancelAsked;
+  state.cancelAsked = undefined;
+
   // Something that was fine when it was added may not be fine now: "I am allergic to peanuts" can come after the bhel puri.
   const removed = await removeUnsafe(toolbox);
   if (removed) say(wish.hinglish ? `Maine cart se hata diya: ${removed}. ` : `I took ${removed} out of your cart. `);
   const uncheckable = untrackedAllergens(wish.avoid);
   if (uncheckable.length > 0) say(`${untrackedWarning(uncheckable)} `);
+  // The same allergy can come even later, when the dish is already ordered. "Cancel it" needs no warning first.
+  const saidLimit = wish.avoid.length > 0 || wish.vegOnly || wish.jainOnly;
+  const warning = saidLimit && wish.action !== "cancel" ? await checkPlacedOrder(user, state, wish.hinglish) : null;
+  if (warning) say(`${warning.text} `);
   const opening = reply.length; // what code has said so far, before any brain
 
-  if (removed && !asksForMore(wish)) {
+  if (warning?.canCancel) {
+    // Only this one question, so that the next "yes" can't mean two things.
+    state.cancelAsked = warning.order_id;
+    say(wish.hinglish ? "Cancel kar doon?" : "Shall I cancel it?");
+    emit({ type: "options", options: ["Yes, cancel it", "No, keep it"] });
+  } else if (cancelAsked && await answerCancelQuestion(cancelAsked, wish, toolbox, say)) {
+    // answered
+  } else if (warning && !asksForMore(wish)) {
+    say(wish.hinglish ? "Kuch safe chahiye to boliye." : "Tell me if you'd like something safe instead.");
+  } else if (removed && !asksForMore(wish)) {
     say(wish.hinglish ? "Iski jagah kya chahiye?" : "What would you like instead?");
   } else if (wish.yes && pending) {
     await confirmOrder(toolbox, pending.confirmation_id, wish, say);
@@ -64,6 +81,8 @@ export async function runGenie(user: User, message: string, emit: Emit, choice: 
   } else if (toolbox.context.cart.items.length > 0 && (wish.action === "view_cart" || (wish.yes && !state.offer && !lastReply.endsWith("?")))) {
     const preview = await toolbox.run("preview_order");
     say(!preview.ok ? preview.data.error.message : wish.hinglish ? "Yeh raha aapka preview. Order kar doon?" : "Here is your preview. Shall I place it?");
+  } else if (wish.action === "cancel" && toolbox.context.cart.items.length === 0) {
+    await runRules(wish, toolbox, say); // there is less than a minute to cancel, too little to wait for a model
   } else if (question) {
     state.asked = true;
     state.quantity = wish.quantity;

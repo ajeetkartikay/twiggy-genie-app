@@ -98,7 +98,10 @@ button.sticker span { transition: transform .25s var(--ease); }
 .story-eta small { font-size: .4em; }
 .stage .button.quiet, .group-body .button.quiet { box-shadow: inset 0 0 0 2px currentColor; }
 .is-story.stage .ask { grid-column: 1 / 3; justify-self: center; width: min(38rem, calc(100% - 36px)); }
-.watch { position: absolute; z-index: 3; right: clamp(18px, 3.4vw, 52px); bottom: 24px; }
+.cancel span { min-width: 2.2em; text-align: right; opacity: .65; font-variant-numeric: tabular-nums; }
+.watch .button.cancel { min-height: 38px; padding: 4px 14px; background: var(--card); color: var(--card-ink); box-shadow: none; }
+.too-late { align-self: center; font-size: .95rem; opacity: .75; }
+.watch { display: flex; gap: 8px; position: absolute; z-index: 3; right: clamp(18px, 3.4vw, 52px); bottom: 24px; }
 .stage .map-back { position: absolute; z-index: 5; top: 92px; right: calc(clamp(18px, 3.4vw, 52px) + 14px); background: #1f1206; color: #ffd75e; }
 .is-tracking .story h2 { font-size: 1.5rem; }
 
@@ -145,7 +148,7 @@ button.sticker span { transition: transform .25s var(--ease); }
 .thread:not(:empty) { padding-top: 34px; min-height: 100%; justify-content: flex-end; }
 .is-landing .thread { display: none; }
 .thread-end { height: 18px; }
-.you { align-self: flex-end; max-width: 84%; background: var(--primary); color: var(--on-primary); padding: 11px 18px; border-radius: 22px 22px 5px 22px; font-weight: 600; overflow-wrap: anywhere; }
+.you { scroll-margin-top: 26px; align-self: flex-end; max-width: 84%; background: var(--primary); color: var(--on-primary); padding: 11px 18px; border-radius: 22px 22px 5px 22px; font-weight: 600; overflow-wrap: anywhere; }
 .genie { display: flex; flex-direction: column; gap: 12px; }
 .genie-text { font-size: 1.32rem; line-height: 1.34; font-weight: 500; max-width: 30em; white-space: pre-wrap; overflow-wrap: anywhere; }
 .genie-text.is-error { padding: 10px 16px; border-radius: 16px; background: var(--card); color: var(--chilli); }
@@ -474,6 +477,18 @@ button.sticker span { transition: transform .25s var(--ease); }
   .group-body { padding-top: 8px; }
 }
 
+/* A phone with its keyboard open. The food, one heading and the message bar stay. The rest comes back with the space. */
+@media (max-width: 860px) and (max-height: 500px) {
+  .is-landing :is(.ideas, .browse-link, .start, .hello-note), .story-now p, .story-steps, .story-do, .is-story .ask-note, .sticker, .cart ul { display: none; }
+  .is-landing.stage .plate, .is-story.stage .plate { min-height: 0; overflow: hidden; }
+  .is-landing .big-word, .is-story .big-word { height: 26dvh; }
+  .is-landing .slot, .is-story .slot { inset: 8% 2% 0; }
+  .stage:has(.ask textarea:focus) .cart { display: none; }
+  .hello { padding-bottom: 8px; }
+  .story { padding-bottom: 10px; }
+  .hello h1, .story h2 { font-size: 1.3rem; }
+  .ask { margin-bottom: 8px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

@@ -37,6 +37,7 @@ export async function runRules(wish: Wish, toolbox: Toolbox, say: Say): Promise<
     case "cancel": {
       const latest = await toolbox.call("track_order");
       if (!latest.ok) return t("There is no order to cancel.", "Cancel karne ke liye koi order nahi hai.");
+      if (!latest.data.can_cancel) return tooLate(latest.data.status);
       const cancelled = await toolbox.call("cancel_order", { order_id: latest.data.order_id });
       return cancelled.ok ? t("Done, that order is cancelled.", "Ho gaya, order cancel kar diya.") : say(cancelled.data.error.message);
     }
@@ -45,9 +46,7 @@ export async function runRules(wish: Wish, toolbox: Toolbox, say: Say): Promise<
       const { ok, data } = await toolbox.call("track_order");
       if (!ok) return t("There is no order to cancel.", "Cancel karne ke liye koi order nahi hai.");
       if (data.can_cancel) return t("Yes, you still can, because the kitchen hasn't started. Say \"cancel my order\" and I'll do it.", "Haan, abhi ho sakta hai, kitchen ne shuru nahi kiya. Karna ho to \"cancel my order\" boliye.");
-      if (data.status === "CANCELLED") return t("That order is already cancelled.", "Woh order pehle hi cancel ho chuka hai.");
-      if (data.status === "DELIVERED") return t("No, your last order has already been delivered.", "Nahi, aapka last order deliver ho chuka hai.");
-      return t("No, it's too late to cancel, because the kitchen has already started.", "Nahi, ab cancel nahi ho sakta, kitchen ne khana banana shuru kar diya hai.");
+      return tooLate(data.status);
     }
     case "rate": {
       if (!wish.quantity || wish.quantity > 5) return t("How many stars, from one to five?", "Kitne star, ek se paanch?");
@@ -87,6 +86,12 @@ export async function runRules(wish: Wish, toolbox: Toolbox, say: Say): Promise<
   return find();
 
   // --- helpers -------------------------------------------------------------
+
+  function tooLate(status: string) {
+    if (status === "CANCELLED") return t("That order is already cancelled.", "Woh order pehle hi cancel ho chuka hai.");
+    if (status === "DELIVERED") return t("It's too late to cancel, because your last order has been delivered.", "Ab cancel nahi ho sakta, aapka last order deliver ho chuka hai.");
+    return t("It's too late to cancel, because the kitchen has already started.", "Ab cancel nahi ho sakta, kitchen ne khana banana shuru kar diya hai.");
+  }
 
   function hasSomethingToSearch() {
     return Boolean(

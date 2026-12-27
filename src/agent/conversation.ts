@@ -12,6 +12,8 @@ export interface ChatState {
   offer?: { dish_id: string; name: string; quantity: number; replace_cart?: boolean };
   /** True right after Genie asked whether to replace a cart from another restaurant. */
   replaceAsked?: boolean;
+  /** The placed order Genie just warned about and offered to cancel. */
+  cancelAsked?: string;
   /** True right after a clarifying question, so Genie never asks twice in a row. */
   asked?: boolean;
   /** "make it two" with an empty cart: keep the two for the next message. */

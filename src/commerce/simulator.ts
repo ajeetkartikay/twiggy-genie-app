@@ -11,11 +11,11 @@ export type OrderStatus = "PLACED" | "ACCEPTED" | "PREPARING" | "OUT_FOR_DELIVER
 export interface TimelineStep { status: OrderStatus; at: string }
 
 /**
- * When each status begins, in real seconds after ordering. A whole delivery takes a little
- * over two minutes: long enough to cancel, and to watch the rider come. The ETA in minutes
+ * When each status begins, in real seconds after ordering. There is a full minute to cancel,
+ * and a whole delivery takes about two and a half: long enough to watch the rider come. The ETA in minutes
  * stays the realistic one, and `minutesLeft` counts it down at this faster pace.
  */
-const BEGINS_AT = { PLACED: 0, ACCEPTED: 15, PREPARING: 40, OUT_FOR_DELIVERY: 70, DELIVERED: 135 };
+const BEGINS_AT = { PLACED: 0, ACCEPTED: 15, PREPARING: 60, OUT_FOR_DELIVERY: 90, DELIVERED: 155 };
 
 export function planTimeline(restaurant: Point, user: Point, prepMinutes: number, now = new Date()) {
   const timeline = Object.entries(BEGINS_AT).map(([status, seconds]) => (

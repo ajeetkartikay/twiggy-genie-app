@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { TrackedOrder } from "@/commerce/orders";
 import { DISLIKED, LIKED } from "@/commerce/review-tags";
 import { api } from "./api";
+import { CancelOrder } from "./CancelOrder";
 import { Star } from "./icons";
 import { Tracker } from "./Tracker";
 
@@ -92,7 +93,7 @@ export function OrderCard({ order, busy, onCancel, onReviewed, onReorder, onBrow
         ) : (
           <>
             {onMap && <button className="button" onClick={onMap}>Follow on the map</button>}
-            {order.can_cancel && <button className="button quiet" disabled={busy} onClick={onCancel}>Cancel order</button>}
+            <CancelOrder order={order} busy={busy} onCancel={onCancel} />
           </>
         )}
       </div>

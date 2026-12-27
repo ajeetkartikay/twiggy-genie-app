@@ -106,7 +106,7 @@ describe("orders", () => {
     expect((await call("cancel_order", { order_id: first.order_id })).status).toBe("CANCELLED");
 
     const second = await place();
-    const cooking = second.timeline.map((step: any) => ({ ...step, at: new Date(Date.parse(step.at) - 41_000).toISOString() }));
+    const cooking = second.timeline.map((step: any) => ({ ...step, at: new Date(Date.parse(step.at) - 61_000).toISOString() }));
     await query("UPDATE orders SET timeline = $2::jsonb WHERE id = $1", [second.order_id, JSON.stringify(cooking)]);
     expect((await call("track_order")).status).toBe("PREPARING");
     expect((await call("cancel_order", { order_id: second.order_id })).error.code).toBe("too_late_to_cancel");
