@@ -1,6 +1,5 @@
 "use client";
 /** The whole ordering screen: the food in the middle, and the conversation beside it once it starts. */
-import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { GenieEvent } from "@/agent/events";
@@ -379,7 +378,6 @@ export function Genie() {
                   <div className="start">
                     <button className="button" onClick={() => setSheet("signup")}>Create your account</button>
                     <button className="button quiet" onClick={() => setSheet("demo")}>Try the demo</button>
-                    <Link className="photo-credits" href="/credits">Photo credits</Link>
                   </div>
                 )}
               </>

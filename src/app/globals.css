@@ -443,7 +443,6 @@ button.sticker span { transition: transform .25s var(--ease); }
   .ideas button { padding: 7px 0; }
   .browse-link { margin-top: 10px; }
   .start { justify-content: flex-start; }
-  .photo-credits { margin: 0; }
   .story { grid-area: talk; grid-template-columns: 100%; gap: 14px; padding: 0 18px 14px; }
   .story h2 { font-size: 1.45rem; }
   .story-now p { margin-top: 4px; }
@@ -503,4 +502,3 @@ button.sticker span { transition: transform .25s var(--ease); }
 .credits img { border-radius: 50%; flex: none; }
 .credits .cut { border-radius: 0; }
 .credits li span { display: grid; min-width: 0; }
-.photo-credits { display: block; width: max-content; margin-top: 18px; font-size: .85rem; color: var(--ink-soft); }
